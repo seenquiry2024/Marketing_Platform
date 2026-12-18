@@ -1,0 +1,17 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
+;(async()=>{
+const b=await chromium.launch({executablePath:process.env.LOCALAPPDATA+'/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-win64/chrome-headless-shell.exe'})
+try{
+let t=await b.newPage();t.setDefaultTimeout(2500);t.on('pageerror',console.error)
+await t.goto(require('url').pathToFileURL(process.cwd()+'/outputs/Orbit.html').href)
+await t.click('#clientButton')
+await t.waitForTimeout(150)
+await t.locator('#clientOptions').screenshot({path:'work/client-menu.png'})
+await t.keyboard.press('ArrowDown');await t.keyboard.press('Enter')
+assert.equal(await t.evaluate(()=>p.name),'Mango & Mill')
+await t.setViewportSize({width:375,height:620})
+await t.click('#clientButton');await t.waitForTimeout(120)
+await t.screenshot({path:'work/phone-menu.png'})
+await t.keyboard.press('Escape')
+assert.equal(await t.locator('#clientOptions').isVisible(),false)
+}finally{await b.close()}})()

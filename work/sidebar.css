@@ -1,0 +1,25 @@
+.network.brandLogo{background:transparent;border-radius:0;width:19px;height:19px;line-height:0;vertical-align:middle;flex:none}.brandLogo img{display:block;width:100%;height:100%;object-fit:contain}.network.documentIcon{width:18px;height:18px;background:transparent;color:#666663}.network.documentIcon svg{width:16px;height:16px}.destination .brandLogo{width:17px;height:17px}.destination[aria-pressed=true]{color:#20201f;background:#efefeb;border-color:#454541;box-shadow:inset 0 0 0 .5px #454541}.railrow .brandLogo{margin-right:2px}.event small.eventMeta{display:flex;align-items:center;gap:5px;margin:2px 0 5px}.event small .network,.name-link small .network,.pill .network{width:14px;height:14px;flex:none}.name-link small .network{margin-right:1px;vertical-align:-2px}.navhead{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:8px;min-height:65px;flex:none}.navhead .brand{margin:0 0 0 7px;gap:8px;font-size:21px}.navhead .brand svg{width:31px}.navhead button,#openSide{border:0;padding:7px;background:transparent;color:#595956;display:flex}.navhead button:hover,#openSide:hover{background:#e8e8e4}#openSide[hidden]{display:none}.navhead button svg.lucide,#openSide svg.lucide{width:19px;height:19px}.navHidden aside{display:none}.navHidden main{margin-left:0}aside#sidePanel{overflow:hidden}aside nav{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#d8d8d4 transparent;padding-bottom:8px}aside nav>*{flex:none}aside .spacer{display:none}aside .profile{margin-top:6px;flex:none;padding-top:10px}nav .channels{border:0;margin:5px 0 0;padding:0}nav .channels summary{padding:9px 12px;font-size:11.5px;color:#646460;font-weight:540}nav .channels summary::marker{font-size:10px}.channelLink{width:100%;text-align:left;gap:10px;font-weight:460;min-height:34px;padding:6px 12px}.channelLink .network{width:16px;height:16px}.channelLink .num{font-size:11px;color:#70706b}.channelLink .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1199px){.navhead .brand{font-size:19px;margin-left:5px}.navhead .brand svg{width:28px}.channelLink{padding-inline:8px;font-size:12px}}
+@media(max-width:1079px){aside#sidePanel{width:min(258px,90vw)}.navhead .brand{font-size:21px}.channelLink{font-size:13px;padding-inline:12px}}
+@media(max-width:400px){#openSide{padding-inline:4px}.name-link small .network{width:12px;height:12px}}
+@media(max-width:365px){header .row button{padding-inline:5px;gap:4px}header select{max-width:22vw}}
+@media print{aside,#openSide{display:none!important}main{margin:0}}
+@media(max-width:340px){header .row:last-child button:last-child .lucide{display:none}}
+@supports (height:100dvh){aside#sidePanel{height:100dvh}}
+@media(max-height:520px){.navhead{min-height:44px;margin-bottom:2px}}
+@media(min-width:1080px){body.navHidden #body{max-width:1580px}}
+@media(min-width:1080px) and (max-height:940px){aside nav button{min-height:33px;padding-block:6px}.channelLink{min-height:29px;padding-block:4px}nav .channels summary{padding-block:6px}nav small{padding-top:9px}}
+#clientButton,#clientOptions button{display:flex;align-items:center;gap:11px;border:0;background:transparent;box-shadow:none;color:#252523;font-size:14px;padding:5px 8px;text-align:left}
+#clientButton{font-weight:650;margin-left:-5px}
+#clientButton span:nth-child(2){max-width:26vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#clientButton:hover,#clientButton:has(+ :popover-open),#clientOptions button:hover{background:#f4f4f1}
+#clientOptions{position:fixed;inset:auto;margin:0;padding:7px;width:min(280px,calc(100vw - 20px));background:white;border:none;box-shadow:0 6px 28px #25242126;border-radius:13px;overflow:auto;overscroll-behavior:contain}
+#clientOptions button{width:100%;padding:9px 11px;font-weight:500;border-radius:8px;overflow-wrap:anywhere;white-space:normal}
+#clientOptions button[aria-current]{background:#efefeb;font-weight:650}
+#clientOptions button:focus-visible,#clientButton:focus-visible{outline:2px solid #595957;outline-offset:-2px}
+#clientOptions .lucide,#clientButton .lucide{margin-left:auto;width:16px;height:16px;flex:none}
+.clientLogo{display:grid;place-items:center;flex:none;width:30px;height:30px;background:#edece8;border-radius:8px;overflow:hidden;font-size:12px;font-weight:650}
+.clientLogo svg,.clientLogo img{display:block;width:100%;height:100%;object-fit:contain}
+@media(max-width:610px){#clientButton{gap:5px;font-size:13px;padding-inline:4px;margin:0}#clientButton span:nth-child(2){max-width:24vw}#clientButton .clientLogo{width:25px;height:25px}}
+@media(max-width:380px){#clientButton span:nth-child(2){max-width:16vw}}
+#clientOptions button{justify-content:flex-start}
