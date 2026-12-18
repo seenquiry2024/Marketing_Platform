@@ -1,0 +1,214 @@
+const { MongoClient, Binary } = require("mongodb");
+const { createHash } = require("node:crypto");
+const {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+} = require("@aws-sdk/client-s3");
+
+const env = process.env;
+const bucket = env.S3_BUCKET;
+const s3 = bucket
+  ? new S3Client({
+      region: env.AWS_REGION || "auto",
+      endpoint: env.S3_ENDPOINT,
+    })
+  : null;
+
+let client = null;
+let database = null;
+
+async function connect() {
+  if (database) return database;
+  if (!env.DATABASE_URL) throw Error("Set DATABASE_URL");
+  client = new MongoClient(env.DATABASE_URL);
+  await client.connect();
+  database = client.db();
+  return database;
+}
+
+async function disconnect() {
+  if (client) {
+    await client.close();
+    client = null;
+    database = null;
+  }
+}
+
+async function collections() {
+  const db = await connect();
+  return {
+    workspace: db.collection("Workspace"),
+    client: db.collection("Client"),
+    account: db.collection("Account"),
+    session: db.collection("Session"),
+    media: db.collection("Media"),
+  };
+}
+
+async function withTransaction(fn) {
+  await connect();
+  const session = client.startSession();
+  try {
+    let result;
+    await session.withTransaction(async () => {
+      result = await fn(session);
+    });
+    return result;
+  } finally {
+    await session.endSession();
+  }
+}
+
+async function put(id, bytes) {
+  const col = await collections();
+  if (await col.media.findOne({ _id: id }, { projection: { _id: 1 } })) return;
+  if (s3) {
+    await s3.send(
+      new PutObjectCommand({ Bucket: bucket, Key: id, Body: bytes }),
+    );
+  }
+  await col.media.updateOne(
+    { _id: id },
+    {
+      $setOnInsert: {
+        _id: id,
+        bucket: !!s3,
+        bytes: s3 ? null : new Binary(bytes),
+      },
+    },
+    { upsert: true },
+  );
+}
+
+async function get(id) {
+  const col = await collections();
+  const file = await col.media.findOne({ _id: id });
+  if (!file) throw Error("Media not found");
+  if (!file.bucket) {
+    if (Buffer.isBuffer(file.bytes)) return file.bytes;
+    return Buffer.from(
+      file.bytes.buffer,
+      file.bytes.buffer.byteOffset,
+      file.bytes.length(),
+    );
+  }
+  if (!s3) throw Error("Storage unavailable");
+  const obj = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: id }));
+  return Buffer.from(await obj.Body.transformToByteArray());
+}
+
+const where = { _id: "agency" };
+const digest = (s) => createHash("sha256").update(s).digest("hex");
+const toAccount = ({ _id, ...rest }) => ({ id: _id, ...rest });
+
+async function media(brand, writing) {
+  async function convert(value) {
+    if (!value) return value;
+    if (!writing) {
+      return value.startsWith("blob:")
+        ? (await get(value.slice(5))).toString()
+        : value;
+    }
+    const key = digest(value);
+    await put(key, Buffer.from(value));
+    return "blob:" + key;
+  }
+  if (brand.logo) brand.logo = await convert(brand.logo);
+  for (const asset of brand.assets) asset.src = await convert(asset.src);
+  return brand;
+}
+
+// Keep the existing workspace revision for edits and a separate write version for chat.
+async function openWorkspace() {
+  const col = await collections();
+  const snapshot = await withTransaction(async (session) => {
+    const meta = await col.workspace.findOne(where, { session });
+    const rawUsers = await col.account.find({}, { session }).toArray();
+    const clients = await col.client.find({}, { session }).toArray();
+    return { meta, users: rawUsers.map(toAccount), clients };
+  });
+
+  const { meta, users, clients } = snapshot;
+  let version = meta?.version ?? 0;
+  const list = [];
+  for (const id of meta?.orderIds || []) {
+    const raw = clients.find((c) => c._id === id).content;
+    list.push(await media(raw, false));
+  }
+  const hashes = new Map(list.map((c) => [c.id, digest(JSON.stringify(c))]));
+  let accounts = JSON.stringify(users);
+  const db = {
+    rev: meta?.rev ?? 0,
+    links: meta?.links ?? [],
+    clients: list,
+    users,
+  };
+
+  async function save(next) {
+    const changed = [];
+    for (const c of next.clients) {
+      const hash = digest(JSON.stringify(c));
+      if (hashes.get(c.id) === hash) continue;
+      const content = await media(JSON.parse(JSON.stringify(c)), true);
+      changed.push({ id: c.id, content, hash });
+    }
+    const data = {
+      version: version + 1,
+      rev: next.rev,
+      links: next.links || [],
+      orderIds: next.clients.map((c) => c.id),
+    };
+    await withTransaction(async (session) => {
+      if (!version) {
+        await col.workspace.insertOne({ ...where, ...data }, { session });
+      } else {
+        const res = await col.workspace.updateOne(
+          { ...where, version },
+          { $set: data },
+          { session },
+        );
+        if (!res.modifiedCount) {
+          throw Error("Workspace changed. Reload before saving.");
+        }
+      }
+      for (const { id, content } of changed) {
+        await col.client.replaceOne(
+          { _id: id },
+          { _id: id, content },
+          { upsert: true, session },
+        );
+      }
+      if (accounts !== JSON.stringify(next.users)) {
+        const keepIds = next.users.map((u) => u.id);
+        await col.session.deleteMany(
+          { userId: { $nin: keepIds } },
+          { session },
+        );
+        await col.account.deleteMany({ _id: { $nin: keepIds } }, { session });
+        for (const { id, ...user } of next.users) {
+          await col.account.replaceOne(
+            { _id: id },
+            { _id: id, ...user },
+            { upsert: true, session },
+          );
+        }
+      }
+    });
+    version++;
+    accounts = JSON.stringify(next.users);
+    for (const c of changed) hashes.set(c.id, c.hash);
+  }
+
+  return { db, save };
+}
+
+module.exports = {
+  connect,
+  disconnect,
+  collections,
+  withTransaction,
+  put,
+  get,
+  openWorkspace,
+};

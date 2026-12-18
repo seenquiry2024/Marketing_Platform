@@ -1,5 +1,5 @@
 const crypto = require("node:crypto");
-const { get, put, openWorkspace } = require("../dist/store");
+const { get, put, openWorkspace } = require("./store");
 const {
   populateExamples,
   apply,

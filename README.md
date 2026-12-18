@@ -1,43 +1,105 @@
 # Start Smart
 
-Start Smart uses Next.js, React, TypeScript and Tailwind for its web shell, NestJS for the API, Prisma with MongoDB for storage and JWT cookies for authenticated sessions. The existing 15 screens share their original renderer, CSS and business rules with the offline edition. The sign-in form uses a local shadcn-style button built with Radix and CVA.
+**Start Smart** is a full-stack **marketing command center** built for agencies and marketing teams managing multiple clients, campaigns, content calendars, approvals, leads, and client communications from a single workspace.
 
-## Run on Windows
+Instead of juggling spreadsheets, chat threads, approval docs, and separate reporting tools, Start Smart unifies internal agency operations and client-facing collaboration into 15 purpose-built screens with strict role-based client isolation.
 
-Install Node.js 24 and double-click **Start-Smart.cmd in the repository root**. On first run it installs dependencies and builds both services. It starts a local MongoDB replica set, the API at 127.0.0.1 port 4189 and the web app at http://127.0.0.1:3000. Allow time for the initial MongoDB binary download. Create the first administrator and use Clients to add sample accounts if desired. Press Ctrl+C to stop. The development database and signing key persist in data/local. Keep this folder private. This loopback setup is for a trusted local machine only.
+---
 
-The old standalone browser workspace remains available at [outputs/Orbit.html](outputs/Orbit.html). Its IndexedDB data stays in the original browser profile. Opening the rebuilt server edition starts a separate workspace. The launcher inside outputs/ runs the older JSON server.
+## Product Walkthrough
 
-## Build and verify
+### 1. Multi-Client Command Center & Analytics
 
-From the repository root run
+![Multi-client workspace overview, client switcher, campaigns, and analytics](docs/gifs/workspace-overview.gif)
 
-    npm ci --include=dev
-    npm run build
-    node local.cjs
+**Solution:** Agencies often lose visibility when managing multiple client accounts across separate tools. Start Smart brings an **Agency Overview**, per-client **Overview dashboards**, instant **client switching**, **Campaigns**, **Lead CRM**, and **Analytics** into one workspace—giving account managers real-time visibility into lead velocity, campaign targets, and cross-channel performance without context-switching.
 
-To update the shared screens, edit work/ and run npm ci --prefix work followed by node work/assemble.cjs before rebuilding. The Next build adapter extracts the original UI from outputs/Orbit.html. The new app uses api/workflows.cjs for server rules and outputs/lib/core.cjs for shared actions.
+---
 
-For integration tests stop the local server, set CHROMIUM_PATH to a Chromium executable and run npm test. Tests use an isolated MongoDB replica set and ports 4189 and 4298. They check sign-in, authorization, client conversations, approvals, navigation, session revocation and persistence, plus text, element geometry and screenshot comparisons at two viewport sizes. The visual threshold allows RGB rounding of 3 out of 255 per channel. See .github/workflows/verify.yml for browser installation.
+### 2. Content Planner, Creative Library & Approval Workflow
 
-## MongoDB and Render
+![Content planner, creative library, approvals, and publishing workflow](docs/gifs/content-planner-approvals.gif)
 
-Use a private MongoDB replica set or Atlas connection string with a database name. Transactions require a replica set. The application creates collections on first write. Accounts, sessions, client records and media are separate. Each client's metadata and messages must fit in one MongoDB document. Uploaded files and PDFs use separate media records or a private S3-compatible bucket. Plan for aggregate payload limits at the hosting provider, especially when returning media. Keep one API instance for in-process collaborative caption editing.
+**Solution:** Content bottlenecks happen when drafts, creative assets, and sign-offs live in disconnected emails and folders. Start Smart pairs a visual **Content Planner** with a centralized **Creative Library**, structured **Approvals**, and **Publishing** queues—tracking every post from Draft → Manager Review → Client Review → Approved → Scheduled → Published with full version history and optional AI campaign drafting.
 
-For an existing JSON server, stop it, back up its data directory and set DATABASE_URL for a new empty database. After building, run the following before starting the new API.
+---
 
-    node api/import-workspace.cjs path/to/old/data
+### 3. Isolated Client Portal & Two-Way Collaboration
 
-The importer reads workspace.json and associated PDFs. It refuses to replace an existing workspace. It does not read browser storage. Test the import with a backup first.
+![Isolated client portal with deliverables, threaded messaging, review modal, and social inbox](docs/gifs/client-portal-collaboration.gif)
 
-The [Render Blueprint](render.yaml) provisions a **paid** Node web service and a Redis-compatible Render Key Value instance. Set DATABASE_URL, WEB_ORIGIN (exact HTTPS frontend origin) and a strong initial ADMIN_PASSWORD. ADMIN_NAME defaults to Admin. Render generates JWT_SECRET. Remove the bootstrap password from the environment once the administrator exists. Remote first-user registration is disabled. The API listens on PORT and exposes GET /health. JWTs expire after eight hours. Logout and account removal invalidate sessions in MongoDB.
+**Solution:** Clients need transparency without seeing internal agency tasks, notes, or other clients' data. Start Smart provides a role-isolated **Client Portal** where clients can track deliverable progress, discuss specific posts in threaded conversations, approve or request revisions directly, and download automated PDF performance reports—while agency teams manage engagement from the **Social Inbox**.
 
-Build the Next frontend from the repository root with API_ORIGIN set to the Render service's HTTPS URL. Run npm run build:web and npm run start:web for a Node host. For Vercel use the Next.js preset with the repository root, npm ci --include=dev, npm run build:web and web/.next as the build output. Requests use same-origin Next rewrites. Rebuild after changing the backend URL. Test uploads against the provider's request size limits before rollout.
+---
 
-## Optional services
+## Tech Stack
 
-- REDIS_URL enables the BullMQ scheduler. A local timer runs when Redis is absent.
-- S3_BUCKET, AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and optional S3_ENDPOINT enable private S3 or R2 media storage. Keep access to the original bucket for existing files.
-- NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY enable Supabase Realtime refresh signals. No message body is broadcast. The authenticated API remains the only source for chat, with four-second polling as a fallback.
-- SENTRY_DSN enables backend error reporting. Configure privacy filters before connecting real workspaces.
-- See [the existing workflow guide](outputs/README.md) for OpenAI and the publishing, inbox and notification webhook contracts. An n8n workflow or another authorized connector can implement those contracts. Social accounts still require provider authorization. No provider credentials are bundled.
+| Layer | Technologies | Deployment |
+| :--- | :--- | :--- |
+| **Frontend** | React 19, Vite, HTML5, CSS3, JavaScript | **Vercel** ([vercel.json](vercel.json)) |
+| **Backend** | Node.js, Express, JavaScript, JWT (`jsonwebtoken`) | **Render** ([render.yaml](render.yaml)) |
+| **Database** | MongoDB (official `mongodb` Node.js driver with replica set transactions) | MongoDB Atlas / Replica Set |
+| **Auth & Security** | `HttpOnly` `SameSite=Strict` JWT cookies, MongoDB-backed session revocation, scrypt password hashing, strict client/role isolation | — |
+| **Optional Integrations** | Redis + BullMQ (background scheduler), S3 / Cloudflare R2 (media storage), Supabase Realtime (chat refresh signals), OpenAI (AI campaign drafting), Sentry (error reporting) | — |
+
+---
+
+## Run Locally
+
+### Windows Quick Start
+Install **Node.js 20+** (22 LTS recommended) and double-click **`Start-Smart.cmd`** in the repository root. On first run it installs dependencies, builds the Vite frontend, starts a local MongoDB replica set, launches the Node.js API on `http://127.0.0.1:4189`, and opens the app at `http://127.0.0.1:3000`.
+
+### CLI Setup
+
+```bash
+npm install
+npm run build
+node local.cjs
+```
+
+- Run API in watch mode: `npm run dev:api`
+- Run Vite dev server (proxies API routes to `127.0.0.1:4189`): `npm run dev:web`
+- Run integration & visual verification tests: `npm test` (requires `CHROMIUM_PATH` set to a Chromium executable)
+
+> The standalone offline browser edition remains available at [outputs/Orbit.html](outputs/Orbit.html). To update shared screens, edit `work/`, run `npm ci --prefix work` and `node work/assemble.cjs`, then run `npm run build`.
+
+---
+
+## Deployment
+
+### Backend on Render (Node.js + MongoDB)
+
+Use a MongoDB Atlas cluster or private MongoDB replica set (transactions require a replica set). The [Render Blueprint](render.yaml) provisions the Node.js web service (`start-smart-api`) and an optional Redis-compatible Render Key Value instance (`smart-jobs`).
+
+Configure these environment variables on Render:
+- `DATABASE_URL` — MongoDB connection string including the database name
+- `WEB_ORIGIN` — Exact HTTPS URL of your Vercel frontend (e.g. `https://your-app.vercel.app`)
+- `ADMIN_PASSWORD` — Initial administrator password (10+ characters; remove after first boot)
+- `ADMIN_NAME` — Initial admin username (defaults to `Admin`)
+- `JWT_SECRET` — Auto-generated by Render (32+ characters)
+
+Health check endpoint: `GET /health`.
+
+To migrate data from an older JSON server backup into an empty MongoDB database:
+```bash
+node api/import-workspace.cjs path/to/old/data
+```
+
+### Frontend on Vercel (React + Vite)
+
+[vercel.json](vercel.json) configures Vercel to build the Vite app (`npm run build:web` → `web/dist`), apply security headers (`X-Frame-Options: DENY`, `Referrer-Policy: same-origin`), and proxy all API routes to your Render backend via same-origin rewrites so `SameSite=Strict` `HttpOnly` JWT cookies work seamlessly.
+
+1. Deploy the backend on Render first and note its HTTPS URL.
+2. If your Render URL differs from `https://start-smart-api.onrender.com`, update the rewrite destinations in [vercel.json](vercel.json).
+3. Import the repository into Vercel (Vite preset and `web/dist` are configured automatically).
+4. Set `WEB_ORIGIN` on Render to your exact Vercel HTTPS URL.
+
+---
+
+## Optional Services
+
+- **Scheduler (`REDIS_URL`):** Enables the BullMQ job scheduler; falls back to an in-process timer when unset.
+- **Media Storage (`S3_BUCKET`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, optional `S3_ENDPOINT`):** Stores uploaded media and generated PDFs in private S3 or Cloudflare R2 instead of MongoDB.
+- **Realtime Chat Refresh (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`):** Broadcasts lightweight refresh hints; authenticated API calls remain the source of truth with 4-second polling fallback.
+- **Error Reporting (`SENTRY_DSN`):** Enables backend error reporting via Sentry.
+- **AI & Webhooks (`OPENAI_API_KEY`, `SMART_WEBHOOK`, `SMART_NOTIFY_URL`, `SMART_INBOX_URL`):** See [outputs/README.md](outputs/README.md) for webhook contracts.

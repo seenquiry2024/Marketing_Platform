@@ -1,6 +1,7 @@
-const { prisma, openWorkspace, put } = require("../dist/store");
-const fs = require("node:fs/promises"),
-  path = require("node:path");
+const { collections, disconnect, openWorkspace, put } = require("./store");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+
 async function run() {
   const dir = process.argv[2];
   if (!dir) throw Error("Supply the existing server data directory.");
@@ -9,11 +10,12 @@ async function run() {
   );
   if (!original.users.some((u) => u.role === "Admin"))
     throw Error("Missing administrator");
+  const col = await collections();
   const workspace = await openWorkspace();
   if (
-    (await prisma.workspace.count()) ||
-    (await prisma.account.count()) ||
-    (await prisma.client.count())
+    (await col.workspace.countDocuments()) ||
+    (await col.account.countDocuments()) ||
+    (await col.client.countDocuments())
   )
     throw Error("Requires an empty database");
   for (const client of original.clients)
@@ -35,9 +37,10 @@ async function run() {
     "accounts",
   );
 }
+
 run()
   .catch((e) => {
     console.error(e.code || e.message);
     process.exitCode = 1;
   })
-  .finally(() => prisma.$disconnect());
+  .finally(() => disconnect());

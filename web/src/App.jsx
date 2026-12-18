@@ -1,19 +1,8 @@
-"use client";
 import { useState, useEffect } from "react";
 import { connectSignals } from "./signals";
-import { Button } from "./button";
-type Login = {
-  first: boolean;
-  brand: string;
-  api: (route: string, data: FormDataEntryValueMap) => Promise<unknown>;
-};
-type FormDataEntryValueMap = Record<string, FormDataEntryValue>;
-declare global {
-  interface Window {
-    startSmartLogin: (first: boolean, brand: string, api: Login["api"]) => void;
-  }
-}
-function LoginForm({ first, brand, api }: Login) {
+import { Button } from "./Button";
+
+function LoginForm({ first, brand, api }) {
   const [error, setError] = useState("");
   return (
     <div className="login card">
@@ -31,7 +20,7 @@ function LoginForm({ first, brand, api }: Login) {
             );
             location.reload();
           } catch (e) {
-            setError((e as Error).message);
+            setError(e.message);
           }
         }}
       >
@@ -56,8 +45,10 @@ function LoginForm({ first, brand, api }: Login) {
     </div>
   );
 }
-export default function Workspace() {
-  const [login, setLogin] = useState<Login | null>(null);
+
+export default function App() {
+  const [login, setLogin] = useState(null);
+
   useEffect(() => {
     window.startSmartLogin = (first, brand, api) =>
       setLogin({ first, brand, api });
@@ -68,11 +59,13 @@ export default function Workspace() {
       connectSignals()
         .catch(() => {})
         .finally(() => {
-          if (!document.getElementById(script.id))
+          if (!document.getElementById(script.id)) {
             document.body.appendChild(script);
+          }
         });
     }
   }, []);
+
   return (
     <>
       <aside hidden={!!login} style={login ? { display: "none" } : undefined} />

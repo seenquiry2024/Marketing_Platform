@@ -44,18 +44,18 @@ async function start() {
       require("crypto").randomBytes(48).toString("hex"),
       { mode: 0o600, flag: "wx" },
     );
-  const binary = { version: "8.3.16" };
-  const cached = path.join(
-    os.homedir(),
-    ".cache/mongodb-binaries",
-    "mongod-x64-win32-8.3.16.exe",
-  );
+  const binary = { version: "8.2.6" };
+  const cacheDir = path.join(os.homedir(), ".cache/mongodb-binaries");
   if (
     process.platform === "win32" &&
-    fs.existsSync(cached) &&
+    fs.existsSync(cacheDir) &&
     !process.env.MONGOMS_SYSTEM_BINARY
-  )
-    binary.systemBinary = cached;
+  ) {
+    const found = fs
+      .readdirSync(cacheDir)
+      .find((f) => /^mongod-x64-win32-.*\.exe$/i.test(f));
+    if (found) binary.systemBinary = path.join(cacheDir, found);
+  }
   mongo = await MongoMemoryReplSet.create({
     binary,
     instanceOpts: [{ dbPath, port: 27489 }],
@@ -72,15 +72,16 @@ async function start() {
   for (const k in env)
     if (/^(ADMIN_|SMART_|S3_|REDIS_|SENTRY_|OPENAI_|RENDER|SUPABASE_)/.test(k))
       delete env[k];
-  await launch(["dist/main.js"], env, "http://127.0.0.1:4189/health");
+  await launch(["api/main.js"], env, "http://127.0.0.1:4189/health");
   await launch(
     [
-      require.resolve("next/dist/bin/next"),
-      "start",
-      "web",
-      "-p",
+      path.resolve("node_modules/vite/bin/vite.js"),
+      "preview",
+      "--config",
+      "web/vite.config.mjs",
+      "--port",
       "3000",
-      "-H",
+      "--host",
       "127.0.0.1",
     ],
     { ...process.env, PORT: "3000" },

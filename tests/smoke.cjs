@@ -49,15 +49,16 @@ async function launch(args, env, health) {
         /^(ADMIN_|SMART_|S3_|REDIS_|SENTRY_|OPENAI_|RENDER|SUPABASE_)/.test(k)
       )
         delete env[k];
-    let backend = await launch(["dist/main.js"], env, api + "/health");
+    let backend = await launch(["api/main.js"], env, api + "/health");
     await launch(
       [
-        require.resolve("next/dist/bin/next"),
-        "start",
-        "web",
-        "-p",
+        require("node:path").resolve("node_modules/vite/bin/vite.js"),
+        "preview",
+        "--config",
+        "web/vite.config.mjs",
+        "--port",
         "4298",
-        "-H",
+        "--host",
         "127.0.0.1",
       ],
       env,
@@ -277,7 +278,7 @@ async function launch(args, env, health) {
     await t.goto("about:blank");
     backend.kill();
     await new Promise((resolve) => backend.once("exit", resolve));
-    backend = await launch(["dist/main.js"], env, api + "/health");
+    backend = await launch(["api/main.js"], env, api + "/health");
     await t.goto(url);
     await t.waitForSelector("#clientButton");
     assert.equal(await t.evaluate(() => db.products.length), 11);
