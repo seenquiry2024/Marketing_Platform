@@ -29,3 +29,9 @@ work/*
 !work/history-test.cjs
 !work/portal-test.cjs
 !work/picker-test.cjs
+.next/
+dist/
+web/public/
+web/next-env.d.ts
+*.tsbuildinfo
+*.log
