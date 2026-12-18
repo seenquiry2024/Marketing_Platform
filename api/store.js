@@ -115,7 +115,10 @@ async function media(brand, writing) {
     return "blob:" + key;
   }
   if (brand.logo) brand.logo = await convert(brand.logo);
-  for (const asset of brand.assets) asset.src = await convert(asset.src);
+  for (const asset of brand.assets || []) asset.src = await convert(asset.src);
+  for (const msg of brand.messages || []) {
+    if (msg.voice) msg.voice = await convert(msg.voice);
+  }
   return brand;
 }
 

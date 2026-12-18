@@ -3,7 +3,8 @@ const jwt = require("jsonwebtoken");
 const { randomUUID, createHmac } = require("node:crypto");
 const { Queue, Worker } = require("bullmq");
 const Sentry = require("@sentry/node");
-const { connect, collections, withTransaction } = require("./store");
+const { connect, collections, withTransaction, get } = require("./store");
+const { verifyMediaSignature } = require("./meta");
 const { context } = require("./workflows.cjs");
 
 const env = process.env;
@@ -111,7 +112,14 @@ async function dispatch(route, req, res) {
     }
     if (
       !auth.id &&
-      !["state", "shared-review", "logout", "login", "setup"].includes(route)
+      ![
+        "state",
+        "shared-review",
+        "logout",
+        "login",
+        "setup",
+        "quick-login",
+      ].includes(route)
     ) {
       return res.status(401).json({ error: "Sign in again" });
     }
@@ -144,10 +152,24 @@ async function dispatch(route, req, res) {
         return res.status(403).json({ error: "Action not permitted" });
       }
       const { messages = [] } = client.content || {};
+      const slice = messages.slice(
+        Number.isSafeInteger(req.body.after) ? req.body.after : 0,
+      );
+      const hydrated = await Promise.all(
+        slice.map(async (m) => {
+          if (m.voice && typeof m.voice === "string" && m.voice.startsWith("blob:")) {
+            try {
+              const raw = await get(m.voice.slice(5));
+              return { ...m, voice: raw.toString() };
+            } catch {
+              return m;
+            }
+          }
+          return m;
+        }),
+      );
       return res.json({
-        messages: messages.slice(
-          Number.isSafeInteger(req.body.after) ? req.body.after : 0,
-        ),
+        messages: hydrated,
         rev: meta?.rev,
       });
     }
@@ -197,12 +219,44 @@ async function start() {
     }
   });
 
+  app.get("/media/:id", async (req, res) => {
+    const { id } = req.params;
+    const { exp, sig } = req.query;
+    if (!verifyMediaSignature(id, exp, sig)) {
+      return res.status(403).json({ error: "Invalid or expired media link" });
+    }
+    try {
+      const raw = await get(id);
+      const text = raw.toString("utf8");
+      const match = text.match(/^data:([^;]+);base64,([\s\S]+)$/);
+      if (match) {
+        return res
+          .type(match[1])
+          .set("Cache-Control", "private, max-age=300")
+          .send(Buffer.from(match[2], "base64"));
+      }
+      return res
+        .type("application/octet-stream")
+        .set("Cache-Control", "private, max-age=300")
+        .send(raw);
+    } catch {
+      return res.status(404).json({ error: "Media not found" });
+    }
+  });
+
   app.get("/state", (req, res) => dispatch("state", req, res));
 
   app.post("/:route", (req, res) => {
     const route = req.params.route;
+    const reqOrigin = req.headers.origin;
+    const allowedOrigin =
+      reqOrigin === origin.origin ||
+      (local &&
+        reqOrigin &&
+        (reqOrigin === `http://localhost:${origin.port || 3000}` ||
+          reqOrigin === `http://127.0.0.1:${origin.port || 3000}`));
     if (
-      req.headers.origin !== origin.origin ||
+      !allowedOrigin ||
       !req.is("application/json") ||
       !req.body ||
       route === "state"

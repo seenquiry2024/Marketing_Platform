@@ -61,6 +61,10 @@ async function start() {
     instanceOpts: [{ dbPath, port: 27489 }],
     replSet: { count: 1, storageEngine: "wiredTiger", ip: "127.0.0.1" },
   });
+  const dev = process.argv.includes("--dev");
+  if (dev || !fs.existsSync(path.resolve("web/public/workspace.js"))) {
+    require("./build-web.cjs");
+  }
   const url = "http://127.0.0.1:3000";
   const env = {
     ...process.env,
@@ -74,20 +78,34 @@ async function start() {
       delete env[k];
   await launch(["api/main.js"], env, "http://127.0.0.1:4189/health");
   await launch(
-    [
-      path.resolve("node_modules/vite/bin/vite.js"),
-      "preview",
-      "--config",
-      "web/vite.config.mjs",
-      "--port",
-      "3000",
-      "--host",
-      "127.0.0.1",
-    ],
+    dev
+      ? [
+          path.resolve("node_modules/vite/bin/vite.js"),
+          "--config",
+          "web/vite.config.mjs",
+          "--port",
+          "3000",
+          "--host",
+          "127.0.0.1",
+        ]
+      : [
+          path.resolve("node_modules/vite/bin/vite.js"),
+          "preview",
+          "--config",
+          "web/vite.config.mjs",
+          "--port",
+          "3000",
+          "--host",
+          "127.0.0.1",
+        ],
     { ...process.env, PORT: "3000" },
     url,
   );
-  console.log("Start Smart is ready at " + url + ". Press Ctrl+C to stop.");
+  console.log(
+    "Start Smart is ready at http://localhost:3000 (and " +
+      url +
+      "). Press Ctrl+C to stop.",
+  );
   if (process.argv.includes("--open") && process.platform === "win32")
     require("node:child_process").execFile("explorer.exe", [url]);
   if (process.argv.includes("--check")) {

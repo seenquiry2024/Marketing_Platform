@@ -27,6 +27,8 @@ fs.mkdirSync('outputs/lib',{recursive:true})
 fs.writeFileSync('outputs/lib/core.cjs',core)
 fs.writeFileSync('outputs/lib/pdf-lib.js',lib)
 fs.copyFileSync('work/server.cjs','outputs/server.cjs')
-const html=part('<!doctype','</style>')+css+read('finish.css').replace('FONTDATA',fs.readFileSync('work/node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2').toString('base64'))+read('planner.css')+read('sidebar.css')+read('motion.css')+part('</style>','<script src=')+[read('icons.js'),lib,core+'\n'+js].map(x=>'<script>\n'+x+'\n</script>').join('\n')+'</html>'
+const fontPath='work/node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2'
+const fontData=fs.existsSync(fontPath)?fs.readFileSync(fontPath).toString('base64'):fs.readFileSync('outputs/Orbit.html','utf8').match(/data:font\/woff2;base64,([A-Za-z0-9+/=]+)/)[1]
+const html=part('<!doctype','</style>')+css+read('finish.css').replace('FONTDATA',fontData)+read('planner.css')+read('sidebar.css')+read('motion.css')+part('</style>','<script src=')+[read('icons.js'),lib,core+'\n'+js].map(x=>'<script>\n'+x+'\n</script>').join('\n')+'</html>'
 fs.writeFileSync('outputs/Orbit.html',html)
 

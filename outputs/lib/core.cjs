@@ -168,15 +168,18 @@ x.feedback.push({id:uid(),at:new Date().toISOString(),by:u.name,...take(d,'text 
 if(op==='inbox'){
 check(!external&&Array.isArray(d.entries)&&d.entries.length<=300)
 p.inbox??=[]
+const inboxCats=['Grievances','Discussion','Approvals']
 for(let r of d.entries){
-let entry=take(r,'channel kind author text sentiment remoteId')
+let entry=take(r,'channel kind author text sentiment remoteId category')
 check(channels.includes(entry.channel)&&['Comment','DM','Mention'].includes(entry.kind)&&entry.text&&entry.author,'Check channel, type, author and message')
+if(!inboxCats.includes(entry.category))entry.category=entry.sentiment==='Negative'?'Grievances':/approv|sign[- ]?off|confirm/i.test(entry.text)?'Approvals':'Discussion'
 if(entry.remoteId&&p.inbox.some(v=>v.channel===entry.channel&&v.remoteId===entry.remoteId))continue
 p.inbox.unshift({...entry,id:uid(),status:'Open',owner:'',reply:'',at:new Date().toISOString()})}
 return}
 if(op==='triage'){
 let z=p.inbox?.find(v=>v.id===id);check(!external&&z&&(!z.attempt||z.reply===d.reply)&&['Open','Later','Done'].includes(d.status))
-Object.assign(z,take(d,'status owner reply sentiment'));return}
+if(d.category&&!['Grievances','Discussion','Approvals'].includes(d.category))delete d.category
+Object.assign(z,take(d,'status owner reply sentiment category'));return}
 if(op==='template'){
 check(!external&&clean(d.name)&&clean(d.copy))
 p.templates??=[];p.templates.push(take(d,'name copy tags first alt format asset label'));return}

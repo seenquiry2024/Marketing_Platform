@@ -13,3 +13,15 @@ header{padding:14px 3.8%;min-height:69px}header select{font-size:14px;font-weigh
 @media(max-width:600px){header{min-height:58px;padding:9px 12px}header .row{gap:4px}header select{font-size:13px;max-width:26vw}.client-mark{display:none}#body{padding:22px 14px}.stack{margin-top:18px}h1{font-size:23px}.card{padding:15px}.upcoming{gap:6px}.upcoming .status{width:auto}.upcoming .status,.deliverable .status{font-size:11px;gap:4px}.status:before{width:6px;height:6px}.when{width:25px}.when b{font-size:15px}.when small{font-size:10px}.name-link b{font-size:13px}.name-link small{font-size:11px}.numbers,.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.numbers>div,.grid .stat{padding:0;border:0}.numbers b{font-size:21px}.chart text{font-size:11px}.chattop,#feed{padding:14px}.compose{margin:0 12px 12px}.tabs{gap:13px}#discussion{height:clamp(430px,62dvh,560px);min-height:0}.progress select{max-width:54%}.deliverable{gap:5px}.entry{gap:7px}.entry .status{font-size:11px}.profile{margin:0}.entry .post-type{display:none}.profile .avatar{width:29px;height:29px}.portal{gap:21px}button{padding:9px 10px}.card .row.wrap{max-width:100%}dialog{padding:18px}input,textarea,form input,form select,form textarea{font-size:16px}.card .between{gap:8px}.card h2{font-size:15px}.primary{font-size:12px}}
 @media(max-width:370px){.upcoming .bare{display:none}header button,header .bare{padding:7px 5px}.when{display:none}.status{white-space:normal}.row.wrap{gap:5px}}
 
+
+.role-banner{background:linear-gradient(135deg,#fafaf8 0%,#f2f2ee 100%);border-color:#dfdfd9}
+.role-banner.founder{border-left:4px solid #1f1f1d}
+.role-banner.team{border-left:4px solid #2b6cb0}
+.role-banner.client{border-left:4px solid #087957}
+.role-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#4a4a46;background:#e8e8e2;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.role-banner.team .role-tag{background:#e4eef9;color:#1d4e89}
+.role-banner.client .role-tag{background:#dff3ea;color:#086649}
+.exec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.exec-grid>div{padding:10px 12px;border-radius:10px;background:#f8f8f6;border:1px solid #ecece8}
+.exec-grid span{display:block;font-size:12px;color:#626362;margin-bottom:4px}
+.exec-grid b{font-size:24px;letter-spacing:-.7px;color:#1b1b19}

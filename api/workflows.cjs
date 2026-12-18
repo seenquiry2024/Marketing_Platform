@@ -1,5 +1,6 @@
 const crypto = require("node:crypto");
 const { get, put, openWorkspace } = require("./store");
+const meta = require("./meta");
 const {
   populateExamples,
   apply,
@@ -117,7 +118,8 @@ async function context() {
           : [],
       ai: !!key,
       inboxHook: !!env.SMART_INBOX_URL,
-      hook: !!hook,
+      hook: !!hook || meta.status().instagram || meta.status().facebook,
+      meta: meta.status(),
       notify: !!notify,
     };
   }
@@ -175,28 +177,47 @@ async function context() {
             record(x, "Scheduler", "Sending");
             await commit(db);
             try {
-              let r = await automate("publish", p, x, {
-                caption: x.copy,
-                firstComment: x.first,
-                altText: x.alt,
-                hashtags: x.tags,
-                format: x.format,
-                media: p.assets.find((a) => a.id === x.asset)?.src,
-                additionalMedia: (x.gallery || []).map(
-                  (id) => p.assets.find((a) => a.id === id)?.src,
-                ),
-              });
+              const mediaSrc = p.assets.find((a) => a.id === x.asset)?.src;
+              const extraMedia = (x.gallery || []).map(
+                (id) => p.assets.find((a) => a.id === id)?.src,
+              );
+              const useMeta = meta.canAutoPublish(x.channel);
+              let r = useMeta
+                ? await meta.publishPost(x.channel, {
+                    caption: x.copy,
+                    firstComment: x.first,
+                    hashtags: x.tags,
+                    format: x.format,
+                    media: mediaSrc,
+                    additionalMedia: extraMedia,
+                  })
+                : await automate("publish", p, x, {
+                    caption: x.copy,
+                    firstComment: x.first,
+                    altText: x.alt,
+                    hashtags: x.tags,
+                    format: x.format,
+                    media: mediaSrc,
+                    additionalMedia: extraMedia,
+                  });
               check(clean(r.remoteId));
               x.remoteId = r.remoteId;
               x.state = 4;
               x.published = day();
-              record(x, "Scheduler", "Confirmed by connector");
-            } catch {
+              record(
+                x,
+                "Scheduler",
+                useMeta
+                  ? "Published automatically via Meta Graph API"
+                  : "Confirmed by connector",
+              );
+            } catch (pubErr) {
               x.state = 7;
               record(
                 x,
                 "Scheduler",
-                "Unconfirmed delivery. Check the platform before retrying.",
+                pubErr?.message ||
+                  "Unconfirmed delivery. Check the platform before retrying.",
               );
             }
             await commit(db);
@@ -386,6 +407,129 @@ async function context() {
       await auth.logout();
       return send(200, {});
     }
+    if (route === "/quick-login") {
+      const presets = {
+        founder: { name: "Founder (Start Smart)", role: "Admin" },
+        team: { name: "Maya · Designer & Editor", role: "Creator" },
+        client: { name: "Nina · Client", role: "Client" },
+      };
+      const target = presets[a.persona];
+      check(target, "Select a valid role");
+      let dirty = false;
+      if (!db.clients.length) {
+        apply(db.clients, { name: presets.founder.name, role: "Admin" }, { op: "examples" });
+        db.clients.forEach(populateExamples);
+        dirty = true;
+      }
+      const primary = db.clients[0];
+      if (primary && !(primary.messages && primary.messages.length)) {
+        const reviewPost = primary.posts.find((t) => t.state === 5);
+        primary.messages = [
+          {
+            id: uid(),
+            user: "sample0",
+            author: presets.client.name,
+            role: "Client",
+            topic: "",
+            reply: "",
+            at: new Date(Date.now() - 48 * 60000).toISOString(),
+            text: "Can we prioritize the upcoming launch campaign for review this week?",
+          },
+          {
+            id: uid(),
+            user: "sample1",
+            author: presets.team.name,
+            role: "Creator",
+            topic: reviewPost ? reviewPost.id : "",
+            reply: "",
+            at: new Date(Date.now() - 12 * 60000).toISOString(),
+            text: "Updated the visuals and caption — ready for your sign-off whenever you have a moment.",
+          },
+        ];
+        dirty = true;
+      }
+      if (primary) {
+        primary.inbox ??= [];
+        const samples = [
+          {
+            channel: "Instagram",
+            kind: "DM",
+            category: "Grievances",
+            author: "Rohan Mehta",
+            text: "My promo link from yesterday's story didn't work at checkout — can your team check?",
+            sentiment: "Negative",
+            owner: "Maya",
+            mins: 90,
+          },
+          {
+            channel: "LinkedIn",
+            kind: "Comment",
+            category: "Discussion",
+            author: "Priya Nair",
+            text: "Love the new product walkthrough! Do you offer team onboarding for agencies?",
+            sentiment: "Positive",
+            owner: "Alex",
+            mins: 45,
+          },
+          {
+            channel: "Facebook",
+            kind: "DM",
+            category: "Approvals",
+            author: "Nina · Client",
+            text: "Please confirm the final Friday reel copy and thumbnail before scheduling.",
+            sentiment: "Neutral",
+            owner: "Maya",
+            mins: 20,
+          },
+        ];
+        for (const s of samples) {
+          if (!primary.inbox.some((item) => item.category === s.category)) {
+            primary.inbox.unshift({
+              id: uid(),
+              channel: s.channel,
+              kind: s.kind,
+              category: s.category,
+              author: s.author,
+              text: s.text,
+              sentiment: s.sentiment,
+              status: "Open",
+              owner: s.owner,
+              reply: "",
+              at: new Date(Date.now() - s.mins * 60000).toISOString(),
+            });
+            dirty = true;
+          }
+        }
+      }
+      const ensureUser = (spec) => {
+        let user = db.users.find(
+          (v) => v.name.toLowerCase() === spec.name.toLowerCase(),
+        );
+        if (!user) {
+          const salt = uid();
+          user = {
+            name: spec.name,
+            id: uid(),
+            role: spec.role,
+            client: spec.role === "Admin" ? null : primary?.id || null,
+            salt,
+            digest: hash(crypto.randomBytes(24).toString("hex"), salt).toString(
+              "hex",
+            ),
+          };
+          db.users.push(user);
+          dirty = true;
+        }
+        return user;
+      };
+      ensureUser(presets.founder);
+      ensureUser(presets.team);
+      ensureUser(presets.client);
+      const found = ensureUser(target);
+      if (dirty) await commit(db);
+      await auth.issue(found.id);
+      return send(200, visible(found));
+    }
     if (route === "/setup")
       check(auth.local, "Complete administrator setup on the server first");
     if (["/login", "/setup", "/user"].includes(route))
@@ -445,10 +589,22 @@ async function context() {
       if (a.send) {
         let text = clean(a.text),
           topic = clean(a.topic),
-          reply = clean(a.reply);
+          reply = clean(a.reply),
+          voice = typeof a.voice === "string" ? a.voice : "",
+          voiceDuration = Number.isFinite(Number(a.voiceDuration))
+            ? Math.max(0, Math.min(600, Math.round(Number(a.voiceDuration))))
+            : 0;
+        if (voice) {
+          check(
+            /^data:audio\/[a-z0-9.+-]+(?:;[^;,=]+=[^;,]+)*;base64,[a-zA-Z0-9+/=]+$/i.test(
+              voice,
+            ) && voice.length < 6000000,
+            "Voice note must be a valid audio recording under 4 MB.",
+          );
+        }
         check(
-          text && text.length <= 4000,
-          "Enter a message of up to 4,000 characters.",
+          (text && text.length <= 4000) || voice,
+          "Enter a message or record a voice note.",
         );
         check(!topic || p.posts.some((x) => x.id === topic));
         check(
@@ -456,7 +612,7 @@ async function context() {
         );
         check(/^[a-f0-9-]{36}$/.test(a.id));
         if (!messages.some((m) => m.id === a.id)) {
-          messages.push({
+          const entry = {
             id: a.id,
             author: u.name,
             user: u.id,
@@ -465,7 +621,12 @@ async function context() {
             topic,
             reply,
             at: new Date().toISOString(),
-          });
+          };
+          if (voice) {
+            entry.voice = voice;
+            entry.voiceDuration = voiceDuration;
+          }
+          messages.push(entry);
           await commit(db, false);
         }
       }
@@ -681,8 +842,15 @@ async function context() {
       "Workspace changed. Reload before saving.",
     );
     check(!busy, "The scheduler is running. Retry shortly.");
-    if (a.op === "transition" && a.d.auto)
-      check(hook, "Configure a publishing connector first");
+    if (a.op === "transition" && a.d.auto) {
+      const targetClient = db.clients.find((c) => c.id === a.client);
+      const targetPost = targetClient?.posts.find((t) => t.id === a.id);
+      const ch = targetPost?.channel;
+      check(
+        hook || (ch && meta.canAutoPublish(ch)),
+        "Configure Meta Graph API credentials or a publishing webhook first",
+      );
+    }
     let next = structuredClone(db);
     apply(next.clients, u, a);
     await commit(next);

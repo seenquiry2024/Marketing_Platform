@@ -1,4 +1,5 @@
 let topic='',scope=-1,group='All',sending=false,polling=false
+let mediaRecorder=null,voiceChunks=[],voiceStream=null,recording=false,recStarted=0,recTimer=null,pendingVoice=null
 const drafts=new Map(),quotes=new Map()
 const keyFor=()=>[db.user.id||'device',p.id,topic].join(':')
 const deliverables=()=>p.progress||p.posts
@@ -6,6 +7,7 @@ const messages=()=>p.messages||[]
 const readable=['In production','In review','Approved','Scheduled','Published','Client approval','Revisions','Delivery issue','Publishing']
 const status=x=>'<span class="status stage'+x.state+'">'+esc(guest()?readable[x.state]:states[x.state])+'</span>'
 const initials=name=>name.split(/\s+/).map(t=>t[0]).slice(0,2).join('').toUpperCase()
+const fmtDur=s=>{let n=Math.max(0,Math.round(Number(s)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function readKey(id){return 'seen:'+p.id+':'+(db.user.id||'local')+':'+id}
 function unread(id=null){
 if(!p)return 0
@@ -30,22 +32,76 @@ function discuss(id){resetPortal();showConversation(deliverables().findIndex(v=>
 function subjectOptions(){
 let choices=[{id:'',title:'General discussion'},...deliverables()]
 return choices.map(v=>{let n=unread(v.id);return '<option value="'+esc(v.id)+'" '+(v.id===topic?'selected':'')+'>'+esc(v.title)+(n&&topic!==v.id?' ('+n+' new)':'')+'</option>'}).join('')}
-function quoteBox(m){return '<blockquote><b>'+esc(m.author)+'</b> '+esc(m.text.slice(0,125))+(m.text.length>125?'…':'')+'</blockquote>'}
+function quoteBox(m){
+let summary=m.text?m.text.slice(0,125)+(m.text.length>125?'…':''):(m.voice?'Voice note'+(m.voiceDuration?' ('+fmtDur(m.voiceDuration)+')':''):'')
+return '<blockquote><b>'+esc(m.author)+'</b> '+esc(summary)+'</blockquote>'}
+function voiceBubble(m){
+if(!m.voice)return ''
+return '<div class="voice-note"><span class="voice-meta">'+icon('mic')+' Voice note'+(m.voiceDuration?' · '+fmtDur(m.voiceDuration):'')+'</span><audio controls preload="metadata" src="'+esc(m.voice)+'"></audio></div>'}
 function feed(){
 let list=thread(topic),prev='',map=new Map(list.map(m=>[m.id,m]))
 return list.map(m=>{
 let at=new Date(m.at),label=iso(at)===day()?'Today':at.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),r=map.get(m.reply),line=prev!==label?'<div class="divider">'+label+'</div>':''
 prev=label
-return line+'<article><span class="initial '+(m.role==='Client'?'client':'')+'">'+esc(initials(m.author))+'</span><div class="grow"><div class="author"><b>'+esc(m.author)+'</b> <small>'+esc(m.role)+'</small><time>'+esc(at.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))+'</time></div>'+(r?quoteBox(r):'')+'<div class="message">'+esc(m.text)+'</div>'+btn('Reply','replyTo('+messages().indexOf(m)+')','reply')+'</div></article>'
-}).join('')||'<div class="no-chat"><h3>Start a conversation</h3><p>'+(server?'Messages here are shared with the client and their agency team.':'Open the server edition for conversations with signed-in clients.')+'</p></div>'}
+return line+'<article><span class="initial '+(m.role==='Client'?'client':'')+'">'+esc(initials(m.author))+'</span><div class="grow"><div class="author"><b>'+esc(m.author)+'</b> <small>'+esc(m.role)+'</small><time>'+esc(at.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))+'</time></div>'+(r?quoteBox(r):'')+(m.text?'<div class="message">'+esc(m.text)+'</div>':'')+voiceBubble(m)+btn('Reply','replyTo('+messages().indexOf(m)+')','reply')+'</div></article>'
+}).join('')||'<div class="no-chat"><h3>Start a conversation</h3><p>'+(server?'Send a message or record a voice note with the client and agency team.':'Open the server edition for conversations with signed-in clients.')+'</p></div>'}
 function replyTo(i){
 let k=keyFor(),m=messages()[i]
 if(m)quotes.set(k,m.id);else quotes.delete(k)
 $('#quoted').innerHTML=m?quoteBox(m)+btn(icon('x')+'<span class="sr">Cancel reply</span>','replyTo(-1)','bare'):''
 $('#compose').focus({preventScroll:true})}
+function voiceBarMarkup(){
+if(recording){
+let elapsed=Math.max(0,Math.floor((Date.now()-recStarted)/1000))
+return '<div class="voice-bar recording"><span class="rec-dot"></span><b>Recording voice note · <span id="recTime">'+fmtDur(elapsed)+'</span></b><div class="row">'+btn('Stop','toggleVoice()','primary')+btn(icon('x')+'<span class="sr">Cancel</span>','clearVoice()','bare')+'</div></div>'}
+if(pendingVoice){
+return '<div class="voice-bar ready"><span class="voice-meta">'+icon('mic')+' Ready · '+fmtDur(pendingVoice.duration)+'</span><audio controls src="'+esc(pendingVoice.dataUrl)+'"></audio>'+btn(icon('x')+'<span class="sr">Remove voice note</span>','clearVoice()','bare')+'</div>'}
+return ''}
+function syncVoiceUI(){
+let bar=$('#voicebar');if(bar)bar.innerHTML=voiceBarMarkup()
+let micBtn=$('#voiceBtn')
+if(micBtn){micBtn.classList.toggle('recording',recording);micBtn.innerHTML=icon('mic')+'<span>'+(recording?'Stop':'Voice note')+'</span>'}}
+function stopStream(){
+if(recTimer){clearInterval(recTimer);recTimer=null}
+if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null}}
+function clearVoice(){
+if(recording&&mediaRecorder&&mediaRecorder.state!=='inactive'){mediaRecorder.onstop=null;mediaRecorder.stop()}
+recording=false;mediaRecorder=null;voiceChunks=[];pendingVoice=null;stopStream();syncVoiceUI()}
+async function toggleVoice(){
+let notice=$('#chatnotice')
+if(recording){
+recording=false
+if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop()
+syncVoiceUI()
+return}
+if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){
+if(notice)notice.textContent='Voice recording is not supported in this browser.'
+return}
+try{
+voiceStream=await navigator.mediaDevices.getUserMedia({audio:true})
+let mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported?.(t))
+voiceChunks=[]
+mediaRecorder=mime?new MediaRecorder(voiceStream,{mimeType:mime}):new MediaRecorder(voiceStream)
+mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size>0)voiceChunks.push(e.data)}
+mediaRecorder.onstop=()=>{
+let duration=Math.max(1,Math.round((Date.now()-recStarted)/1000))
+let blob=new Blob(voiceChunks,{type:mediaRecorder?.mimeType||'audio/webm'})
+stopStream()
+if(blob.size>4*1024*1024){if($('#chatnotice'))$('#chatnotice').textContent='Voice note exceeded 4 MB limit.';return}
+let reader=new FileReader()
+reader.onload=()=>{pendingVoice={dataUrl:reader.result,duration};syncVoiceUI();if($('#chatnotice'))$('#chatnotice').textContent='Voice note ready. Press Send.'}
+reader.readAsDataURL(blob)}
+recStarted=Date.now();recording=true;pendingVoice=null
+mediaRecorder.start(250)
+recTimer=setInterval(()=>{let el=$('#recTime');if(el)el.textContent=fmtDur(Math.floor((Date.now()-recStarted)/1000))},500)
+syncVoiceUI()
+if(notice)notice.textContent='Recording… click Stop when finished.'
+}catch(err){
+stopStream();recording=false;syncVoiceUI()
+if(notice)notice.textContent='Microphone unavailable: '+(err?.message||'Permission denied.')}}
 function chat(){
 let k=keyFor(),reply=messages().find(m=>m.id===quotes.get(k)),x=p.posts.find(t=>t.id===topic)
-return '<section id="discussion"><div class="chattop"><div class="between"><h2>Messages</h2><small id="sync">'+(server?'Shared with team and client':'Local preview')+'</small></div><select id="topic" aria-label="Discussion" onchange="showConversation(deliverables().findIndex(t=>t.id===this.value))">'+subjectOptions()+'</select>'+(x?btn((x.state===5?'Review deliverable':'View deliverable')+icon('arrow-up-right'),'post('+p.posts.indexOf(x)+')','link'):'')+'</div><div id="feed" role="log" aria-live="polite">'+feed()+'</div><form class="compose" onsubmit="sendMessage(event)"><div id="quoted">'+(reply?quoteBox(reply)+btn(icon('x'),'replyTo(-1)','bare'):'')+'</div><textarea id="compose" maxlength="4000" rows="2" required aria-label="Message" oninput="drafts.set(keyFor(),this.value)" placeholder="Write a message…" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===&quot;Enter&quot;)this.form.requestSubmit()">'+esc(drafts.get(k)||'')+'</textarea><div class="between"><small id="chatnotice">'+(server?'Everyone on this client account can read this.':'Saved on this device')+'</small><button class="primary" '+(sending?'disabled':'')+'>Send '+icon('send')+'</button></div></form></section>'}
+return '<section id="discussion"><div class="chattop"><div class="between"><h2>Messages</h2><small id="sync">'+(server?'Shared with team and client':'Local preview')+'</small></div><select id="topic" aria-label="Discussion" onchange="showConversation(deliverables().findIndex(t=>t.id===this.value))">'+subjectOptions()+'</select>'+(x?btn((x.state===5?'Review deliverable':'View deliverable')+icon('arrow-up-right'),'post('+p.posts.indexOf(x)+')','link'):'')+'</div><div id="feed" role="log" aria-live="polite">'+feed()+'</div><form class="compose" onsubmit="sendMessage(event)"><div id="quoted">'+(reply?quoteBox(reply)+btn(icon('x'),'replyTo(-1)','bare'):'')+'</div><div id="voicebar">'+voiceBarMarkup()+'</div><textarea id="compose" maxlength="4000" rows="2" aria-label="Message" oninput="drafts.set(keyFor(),this.value)" placeholder="Write a message or record a voice note…" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===&quot;Enter&quot;)this.form.requestSubmit()">'+esc(drafts.get(k)||'')+'</textarea><div class="between wrap"><small id="chatnotice">'+(server?'Text &amp; voice notes are shared on this client account.':'Saved on this device')+'</small><div class="row"><button type="button" id="voiceBtn" class="voice-trigger '+(recording?'recording':'')+'" onclick="toggleVoice()">'+icon('mic')+'<span>'+(recording?'Stop':'Voice note')+'</span></button><button class="primary" '+(sending?'disabled':'')+'>Send '+icon('send')+'</button></div></div></form></section>'}
 function deliveryDate(t){
 let review=[0,1,5,6].includes(t.state)&&t.deadline,at=review||t.published||t.date,late=t.state!==4&&at<day()
 return '<span class="due-label '+(late?'late':'')+'">'+(late?'Overdue · ':review?'Approval due ':t.state===4?'Published ':'Planned ')+esc(new Date(at+'T12:00').toLocaleDateString('en-GB',{month:'short',day:'numeric',year:at.slice(0,4)!==day().slice(0,4)?'numeric':undefined}))+(!review&&t.state!==4?' · '+esc(t.time):'')+'</span>'}
@@ -72,8 +128,10 @@ async function sendMessage(e){
 e.preventDefault()
 if(sending)return
 let k=keyFor(),form=e.target,field=form.querySelector('textarea'),text=field.value.trim(),notice=form.querySelector('#chatnotice'),client=p.id
-if(!text){notice.textContent='Write a message before sending.';return}
+if(recording){notice.textContent='Stop recording your voice note before sending.';return}
+if(!text&&!pendingVoice){notice.textContent='Write a message or record a voice note before sending.';return}
 let a={client,topic,text,reply:quotes.get(k)||'',id:uid(),send:true,after:messages().length}
+if(pendingVoice){a.voice=pendingVoice.dataUrl;a.voiceDuration=pendingVoice.duration}
 sending=true;field.readOnly=true;form.querySelector('.primary').disabled=true;notice.textContent='Sending…'
 try{
 if(server){
@@ -81,10 +139,12 @@ let r=await api('conversation',a)
 if(p.id===client){let existing=new Set(messages().map(m=>m.id));p.messages=messages().concat(r.messages.filter(m=>!existing.has(m.id)))}}
 else{
 let copy=structuredClone(db),v=copy.products.find(w=>w.id===client)
-v.messages=[...(v.messages||[]),{id:a.id,topic:a.topic,reply:a.reply,text,author:db.user.name,user:'local',role:'Agency',at:new Date().toISOString()}]
+let localMsg={id:a.id,topic:a.topic,reply:a.reply,text,author:db.user.name,user:'local',role:'Agency',at:new Date().toISOString()}
+if(pendingVoice){localMsg.voice=pendingVoice.dataUrl;localMsg.voiceDuration=pendingVoice.duration}
+v.messages=[...(v.messages||[]),localMsg]
 await getLocal(copy);if(p.id===client){p.messages=v.messages}}
-drafts.delete(k);quotes.delete(k)
-if(page===12&&keyFor()===k){$('#compose').value='';$('#quoted').innerHTML='';scrollFeed();updateChat();scrollFeed();mark();$('#compose').focus({preventScroll:true})}
+drafts.delete(k);quotes.delete(k);pendingVoice=null
+if(page===12&&keyFor()===k){$('#compose').value='';$('#quoted').innerHTML='';syncVoiceUI();scrollFeed();updateChat();scrollFeed();mark();$('#compose').focus({preventScroll:true})}
 notice.textContent=server?'Sent':'Saved on this device'
 }catch(error){notice.textContent='Message not sent. '+error.message}
 finally{sending=false;field.readOnly=false;if($('.compose .primary'))$('.compose .primary').disabled=false}}

@@ -8,6 +8,7 @@ const apiRoutes = [
   "/action",
   "/draft",
   "/login",
+  "/quick-login",
   "/logout",
   "/user",
   "/setup",

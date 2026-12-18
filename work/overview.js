@@ -1,15 +1,74 @@
-function home(){
+function founderDashboard(){
+let clients=db.products
+let totalCampaigns=clients.reduce((n,v)=>n+v.campaigns.length,0)
+let totalLeads=clients.reduce((n,v)=>n+v.leads.length,0)
+let totalWon=clients.reduce((n,v)=>n+v.leads.filter(l=>l.stage===4).length,0)
+let totalReview=clients.reduce((n,v)=>n+v.posts.filter(t=>[1,5].includes(t.state)).length,0)
+let totalTasks=clients.reduce((n,v)=>n+v.tasks.filter(t=>!t.done).length,0)
+let totalReach=clients.reduce((n,v)=>n+stats(v,'0000','9999').Reach,0)
+let banner='<section class="card role-banner founder"><div class="between wrap"><div><span class="role-tag">Founder · Start Smart</span><h2>Executive command center</h2><p>Company-wide visibility across all '+clients.length+' client workspaces, revenue pipeline, approvals, and team delivery.</p></div><div class="row wrap">'+btn(icon('plus')+' New client','product()','primary')+btn(icon('building-2')+' Agency overview','go(11)')+btn(icon('settings')+' Manage logins','go(6)')+'</div></div></section>'
+let kpis='<section class="card"><div class="numbers exec-grid"><div><span>Active clients</span><b>'+clients.length+'</b></div><div><span>Active campaigns</span><b>'+totalCampaigns+'</b></div><div><span>Pipeline leads</span><b>'+totalLeads+'</b></div><div><span>Deals won</span><b>'+totalWon+'</b></div><div><span>Awaiting sign-off</span><b>'+totalReview+'</b></div><div><span>Open team tasks</span><b>'+totalTasks+'</b></div><div><span>Total reach</span><b>'+totalReach.toLocaleString()+'</b></div></div></section>'
+let portfolio=card('Client portfolio health',table(['Client','Campaigns','In review','Scheduled','Published','Leads',''],clients.map((v,i)=>{let m=stats(v,'0000','9999');return [btn(esc(v.name)+(v.demo?' · Sample':''),'pick('+i+')','link'),v.campaigns.length,v.posts.filter(t=>[1,5].includes(t.state)).length,v.posts.filter(t=>t.state===3).length,m.Published,v.leads.length,v===p?'<span class="pill">Active</span>':btn('Open','pick('+i+')')]})),view(5,'Manage clients'))
+let attention=[]
+for(let i=0;i<clients.length;i++){
+let v=clients[i]
+for(let t of v.posts)if([1,5,7].includes(t.state))attention.push({client:v,idx:i,post:t})
+}
+let radar=attention.slice(0,5).map(({client,idx,post})=>'<div class="upcoming"><div class="when"><small>'+date(post.date).split(' ')[0]+'</small><b>'+new Date(post.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(post.title)+'</b><small>'+esc(client.name)+' · '+esc(post.channel)+' · '+esc(post.format)+'</small>','pick('+idx+').then(()=>go(3))','name-link')+status(post)+'</div>').join('')
+let clientOverview=p?standardOverview():''
+return banner+kpis+'<div class="worktop">'+portfolio+card('Approvals & delivery radar',radar||empty('All client deliverables are on track.'),view(3,'Review queue'))+'</div>'+clientOverview
+}
+
+function teamDashboard(){
+let drafts=p.posts.filter(t=>t.state===0)
+let revisions=p.posts.filter(t=>t.state===6)
+let inReview=p.posts.filter(t=>[1,5].includes(t.state))
+let openTasks=p.tasks.filter(t=>!t.done).sort((a,b)=>a.date.localeCompare(b.date))
+let banner='<section class="card role-banner team"><div class="between wrap"><div><span class="role-tag">Creative Team · Designers &amp; Editors</span><h2>Production &amp; creative workspace</h2><p>Focused queue for '+esc(p.name)+' — craft drafts, resolve revisions, upload creative assets, and track deadlines.</p></div><div class="row wrap">'+btn(icon('plus')+' New post','post()','primary')+btn(icon('upload')+' Upload creative','upload()')+btn(icon('list-checks')+' New task','task()')+'</div></div></section>'
+let kpis='<section class="card"><div class="numbers exec-grid"><div><span>Revisions needed</span><b>'+revisions.length+'</b></div><div><span>Drafts in progress</span><b>'+drafts.length+'</b></div><div><span>In review</span><b>'+inReview.length+'</b></div><div><span>Open tasks</span><b>'+openTasks.length+'</b></div><div><span>Creative assets</span><b>'+p.assets.length+'</b></div></div></section>'
+let priority=[...revisions,...drafts].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6)
+let queueRows=priority.map(t=>'<div class="upcoming"><div class="when"><small>'+date(t.date).split(' ')[0]+'</small><b>'+new Date(t.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(t.title)+'</b><small>'+network(t.channel)+' '+esc(t.channel)+' · '+esc(t.format)+' · '+esc(t.owner||'Unassigned')+'</small>','post('+p.posts.indexOf(t)+')','name-link')+status(t)+btn(icon('message-square')+'<span class="sr">Discuss '+esc(t.title)+'</span>','discuss(&quot;'+t.id+'&quot;)','bare')+'</div>').join('')
+let taskRows=openTasks.slice(0,6).map(t=>btn('<span class="grow"><b>'+esc(t.title)+'</b><small>'+esc(t.owner||'Unassigned')+' · Due '+date(t.date)+'</small></span><span class="pill '+(t.date<day()?'amber':'gray')+'">'+(t.date<day()?'Overdue':'Open')+'</span>','task('+p.tasks.indexOf(t)+')','entry')).join('')
+let recentAssets=p.assets.slice(0,4).map(a=>'<div>'+media(a)+'<b>'+esc(a.name)+'</b></div>').join('')
+let upcoming=p.posts.filter(t=>[2,3].includes(t.state)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5)
+let schedRows=upcoming.map(t=>'<div class="upcoming"><div class="when"><small>'+date(t.date).split(' ')[0]+'</small><b>'+new Date(t.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(t.title)+'</b><small>'+network(t.channel)+' '+esc(t.channel)+' · '+esc(t.format)+' · '+esc(t.time)+'</small>','post('+p.posts.indexOf(t)+')','name-link')+status(t)+'</div>').join('')
+return banner+kpis+'<div class="worktop">'+card('Priority queue · Revisions & drafts',queueRows||empty('No pending drafts or revisions. Create a post to get started.'),view(2,'Content planner'))+card('Production tasks',taskRows||empty('All production tasks are complete.'),view(10,'All tasks'))+'</div><div class="worktop">'+card('Recent creative assets','<div class="assets">'+(recentAssets||empty('Upload images or videos for upcoming posts.'))+'</div>',view(7,'Creative library'))+card('Approved & scheduled next',schedRows||empty('No upcoming scheduled posts yet.'),view(2,'Calendar'))+'</div>'
+}
+
+function clientDashboard(){
+let all=p.progress||p.posts
+let live=all.filter(t=>t.state===4).length
+let waiting=p.posts.filter(t=>t.state===5)
+let approved=p.posts.filter(t=>[2,3,8].includes(t.state))
+let m=stats(p,'0000','9999')
+let banner='<section class="card role-banner client"><div class="between wrap"><div class="row">'+clientLogo(p)+'<div><span class="role-tag">Client Brand Portal</span><h2>'+esc(p.name)+'</h2><p>Review deliverables awaiting your sign-off, message your agency team, and track campaign results.</p></div></div><div class="row wrap">'+btn(icon('messages-square')+' Open Client Portal','go(12)','primary')+btn(icon('chart-no-axes-combined')+' Reports & Analytics','go(9)')+'</div></div></section>'
+let kpis='<section class="card"><div class="numbers exec-grid"><div><span>Awaiting your approval</span><b>'+waiting.length+'</b></div><div><span>Approved &amp; scheduled</span><b>'+approved.length+'</b></div><div><span>Published</span><b>'+live+'</b></div><div><span>Total reach</span><b>'+m.Reach.toLocaleString()+'</b></div></div><div class="between overview-total" style="margin-top:16px"><span>'+live+' of '+all.length+' deliverables published</span><b>'+(all.length?Math.round(100*live/all.length)+'%':'')+'</b></div><progress max="'+(all.length||1)+'" value="'+live+'"></progress></section>'
+let signOffRows=waiting.map(t=>'<div class="upcoming"><div class="when"><small>'+date(t.date).split(' ')[0]+'</small><b>'+new Date(t.date+'T12:00').getDate()+'</b></div><div class="grow"><b>'+esc(t.title)+'</b><small>'+network(t.channel)+' '+esc(t.channel)+' · '+esc(t.format)+' · '+esc(t.time)+'</small></div><div class="row">'+btn('Review','post('+p.posts.indexOf(t)+')','primary')+btn(icon('message-square')+'<span class="sr">Discuss</span>','discuss(&quot;'+t.id+'&quot;)','bare')+'</div></div>').join('')
+let msgs=(p.messages||[]).slice(-4).reverse().map(msg=>'<div class="entry" style="cursor:default"><span class="grow"><b>'+esc(msg.author)+'</b> <small style="display:inline">'+esc(msg.role)+'</small><p style="margin:4px 0 0">'+esc(msg.text)+'</p></span></div>').join('')
+let activeCampaigns=p.campaigns.map(c=>'<div class="entry" style="cursor:default"><span class="grow"><b>'+esc(c.name)+'</b></span><span class="pill gray">'+network(c.channel)+' '+esc(c.channel)+'</span></div>').join('')
+return banner+kpis+'<div class="worktop">'+card('Needs your sign-off',signOffRows||empty('You are all caught up! No deliverables waiting for approval.'),view(3,'All approvals'))+card('Recent agency messages',msgs||empty('No messages yet. Start a conversation in the Client Portal.'),view(12,'Open chat'))+'</div>'+card('Active campaigns',activeCampaigns||empty('Your agency will share active campaigns here.'),view(2,'Content calendar'))
+}
+
+function standardOverview(){
 let next=p.posts.filter(t=>t.state!==4).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5)
 let total=p.posts.length,live=p.posts.filter(t=>t.state===4).length
 let rows=next.map(t=>'<div class="upcoming"><div class="when"><small>'+date(t.date).split(' ')[0]+'</small><b>'+new Date(t.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(t.title)+'</b><small>'+network(t.channel)+' '+esc(t.channel)+' · '+esc(t.format)+' · '+esc(t.time)+'</small>','post('+p.posts.indexOf(t)+')','name-link')+status(t)+btn(icon('message-square')+'<span class="sr">Discuss '+esc(t.title)+'</span>','discuss(&quot;'+t.id+'&quot;)','bare')+'</div>').join('')
 let groups=[['In production',[0,6],2],['Internal review',[1],3],['Client approval',[5],12],['Approved',[2],8],['Scheduled',[3,8],8],['Published',[4],8],['Delivery issue',[7],8]]
 let counts=groups.map(([name,s,idx],i)=>{let n=p.posts.filter(t=>s.includes(t.state)).length;return !n&&i===6?'':btn('<span class="status stage'+s[0]+'">'+name+'</span><b>'+n+'</b>',idx===12?'resetPortal();group=&quot;Approval&quot;;go(12)':'go('+idx+')','count')}).join('')
 let summary='<div class="between overview-total"><span>'+live+' of '+total+' published</span><b>'+(total?Math.round(100*live/total)+'%':'')+'</b></div><progress max="'+(total||1)+'" value="'+live+'"></progress>'+counts
-let series=offset=>Array.from({length:period},(_,i)=>p.leads.filter(l=>l.date===day(i+1-period-offset)).length)
 let leads=p.leads.filter(l=>l.date>=day(1-period)&&l.date<=day())
 let key=['Total leads','Qualified','Demos booked','Deals won'].map((k,i)=>'<div><span>'+k+'</span><b>'+(i?leads.filter(t=>t.stage===[0,2,3,4][i]).length:leads.length)+'</b></div>').join('')
 let range='<select aria-label="Reporting period" onchange="period=+this.value;render()">'+[7,14,21].map(n=>'<option value="'+n+'" '+(period===n?'selected':'')+'>Last '+n+' days</option>').join('')+'</select>'
-return '<div class="worktop">'+card('Upcoming content',rows||empty('No upcoming posts. Create a campaign to start planning.'),view(2,'Calendar'))+card('Production status',summary,view(12,'Client portal'))+'</div>'+card('Lead activity','<div class="numbers">'+key+'</div><div class="legend row"><i></i>Current period <i></i>Previous period</div>'+'<div id="trend"></div>',range)+card('Campaign performance',campaigns(),view(1))}
+return '<div class="worktop">'+card('Upcoming content',rows||empty('No upcoming posts. Create a campaign to start planning.'),view(2,'Calendar'))+card('Production status',summary,view(12,'Client portal'))+'</div>'+card('Lead activity','<div class="numbers">'+key+'</div><div class="legend row"><i></i>Current period <i></i>Previous period</div>'+'<div id="trend"></div>',range)+card('Campaign performance',campaigns(),view(1))
+}
+
+function home(){
+if(guest())return clientDashboard()
+if(creator())return teamDashboard()
+if(admin())return founderDashboard()
+return standardOverview()
+}
+
 function drawTrend(){
 let host=$('#trend')
 if(!host||page!==0)return

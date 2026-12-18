@@ -16,6 +16,7 @@
     { "source": "/action", "destination": "https://start-smart-api.onrender.com/action" },
     { "source": "/draft", "destination": "https://start-smart-api.onrender.com/draft" },
     { "source": "/login", "destination": "https://start-smart-api.onrender.com/login" },
+    { "source": "/quick-login", "destination": "https://start-smart-api.onrender.com/quick-login" },
     { "source": "/logout", "destination": "https://start-smart-api.onrender.com/logout" },
     { "source": "/user", "destination": "https://start-smart-api.onrender.com/user" },
     { "source": "/setup", "destination": "https://start-smart-api.onrender.com/setup" },

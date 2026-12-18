@@ -33,6 +33,18 @@ header{padding:14px 3.8%;min-height:69px}header select{font-size:14px;font-weigh
 @media(max-width:600px){header{min-height:58px;padding:9px 12px}header .row{gap:4px}header select{font-size:13px;max-width:26vw}.client-mark{display:none}#body{padding:22px 14px}.stack{margin-top:18px}h1{font-size:23px}.card{padding:15px}.upcoming{gap:6px}.upcoming .status{width:auto}.upcoming .status,.deliverable .status{font-size:11px;gap:4px}.status:before{width:6px;height:6px}.when{width:25px}.when b{font-size:15px}.when small{font-size:10px}.name-link b{font-size:13px}.name-link small{font-size:11px}.numbers,.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.numbers>div,.grid .stat{padding:0;border:0}.numbers b{font-size:21px}.chart text{font-size:11px}.chattop,#feed{padding:14px}.compose{margin:0 12px 12px}.tabs{gap:13px}#discussion{height:clamp(430px,62dvh,560px);min-height:0}.progress select{max-width:54%}.deliverable{gap:5px}.entry{gap:7px}.entry .status{font-size:11px}.profile{margin:0}.entry .post-type{display:none}.profile .avatar{width:29px;height:29px}.portal{gap:21px}button{padding:9px 10px}.card .row.wrap{max-width:100%}dialog{padding:18px}input,textarea,form input,form select,form textarea{font-size:16px}.card .between{gap:8px}.card h2{font-size:15px}.primary{font-size:12px}}
 @media(max-width:370px){.upcoming .bare{display:none}header button,header .bare{padding:7px 5px}.when{display:none}.status{white-space:normal}.row.wrap{gap:5px}}
 
+
+.role-banner{background:linear-gradient(135deg,#fafaf8 0%,#f2f2ee 100%);border-color:#dfdfd9}
+.role-banner.founder{border-left:4px solid #1f1f1d}
+.role-banner.team{border-left:4px solid #2b6cb0}
+.role-banner.client{border-left:4px solid #087957}
+.role-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#4a4a46;background:#e8e8e2;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.role-banner.team .role-tag{background:#e4eef9;color:#1d4e89}
+.role-banner.client .role-tag{background:#dff3ea;color:#086649}
+.exec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.exec-grid>div{padding:10px 12px;border-radius:10px;background:#f8f8f6;border:1px solid #ecece8}
+.exec-grid span{display:block;font-size:12px;color:#626362;margin-bottom:4px}
+.exec-grid b{font-size:24px;letter-spacing:-.7px;color:#1b1b19}
 nav{gap:2px}nav button{min-height:36px;padding-block:7px}aside .brand{margin-block:21px}nav small{padding-block:13px 4px}.planner{--line:#e5e5e2}.plannerBar,.modebar,.barActions,.destinations,.filters,.batch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.plannerBar{justify-content:space-between;padding:0 0 18px;border-bottom:1px solid var(--line)}.plannerBar button,.batch button,.filters button{padding:8px 10px;font-size:12.5px;gap:6px}.modebar{background:#f2f2f0;padding:4px;border-radius:9px;gap:1px}.modebar button{background:none;color:#53534f;border:1px solid transparent;padding:7px 11px}.modebar .chosen-mode,.chosen-mode,.modebar button:hover{background:white;border-color:#dcdcd9;color:#181817}.modebar button.chosen-mode{box-shadow:0 1px 2px #1717110a;font-weight:650}.plannerBar .row .chosen-mode{background:#efefec}.filters,.batch,.calnav{margin:14px 0}.filters input{width:210px}.filters select{max-width:200px}.filters :is(input,select){padding:8px 10px;font-size:12px}.network{display:inline-grid;place-items:center;width:25px;height:25px;background:#eaeae7;color:#353535;border-radius:7px;vertical-align:middle;flex:none}.network svg.lucide{width:15px;height:15px;stroke-width:2}.net0{background:#e6eff9;color:#175c9f}.net1{background:#f9e9ee;color:#a22e5c}.net3,.net6{background:#fbe9e9;color:#bf3232}.net4{background:#e2ecfd;color:#255ec2}.feed-layout{display:grid;grid-template-columns:minmax(200px,.9fr) minmax(345px,2fr) minmax(178px,.8fr);gap:25px;padding-top:24px;align-items:start}.feedrail,.contextPanel{position:sticky;top:15px;max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:thin;min-width:0}.feedrail h2,.contextPanel h2{font-size:14px}.feedrail .between{padding:4px 8px 13px}.railrow{padding:13px 9px;width:100%;border:none;gap:8px;background:transparent;text-align:left;font-weight:470}.railrow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.railrow small{font-size:11.5px;margin-top:3px;color:#65655f}.rail-active,.rail-active:hover{background:#f0f0ec}.railrow .status:before{height:6px;width:6px}.contextPanel{padding:4px 2px;font-size:13px;overflow-wrap:anywhere}.contextPanel p{color:#252522;font-size:14px;margin:20px 0 9px}.contextPanel dl{padding:5px 0 18px;border-block:1px solid var(--line);margin:22px 0 16px}.contextPanel dt{margin:13px 0 3px;color:var(--m);font-size:12px}.contextPanel dd{margin:0;font-weight:520}.contextPanel button{width:100%;margin-bottom:7px;padding:9px 6px}.stream{display:grid;gap:23px;grid-template-columns:minmax(0,1fr)}.feedCard{background:white;border:1px solid #dededb;border-radius:13px;padding:0;scroll-margin-top:16px;overflow:hidden}.feedCard>.between{background:#fafaf9;padding:12px 18px;border-bottom:1px solid var(--line)}.mock{min-width:0;overflow-wrap:anywhere;white-space:normal;background:white}.mock>.row{padding:17px 18px 12px}.mock .initial{width:37px;height:37px;object-fit:cover}.mock .caption{padding:6px 18px 17px;line-height:1.56;white-space:pre-wrap;font-size:14px}.tagline{color:#31577a}.comment1{padding:12px 18px;border-top:1px solid var(--b);white-space:pre-wrap}.photo,.mock video{margin:0;width:100%;height:auto;max-height:540px;object-fit:contain;border-radius:0;background:#f6f6f5;display:block}.barActions{padding:11px 14px;border-top:1px solid var(--line)}.barActions button:first-child{margin-right:auto}.barActions button{padding:8px 9px;font-size:12px}.poster,.textTile{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1.47;display:flex;flex-direction:column;align-items:start;justify-content:space-between;padding:7%;color:#f8f6ef;background:#183932;container-type:inline-size;text-align:left}.poster strong{font-size:9.3cqw;letter-spacing:-.048em;line-height:1.03;font-weight:640;white-space:pre-line;z-index:2}.poster>b{font-size:4.2cqw;font-weight:740;letter-spacing:-.04em}.motif{position:absolute;inset:-12% -30% 0 auto;aspect-ratio:1;height:100%;z-index:-1}.motif i{position:absolute;inset:0 35%;border-radius:100%;border:1.5cqw solid #b3d4a2}.poster1{background:#ecdcc1;color:#3d2825}.poster1 .motif{inset:2% -20% auto auto}.poster1 i{border-color:#d18057}.poster2{background:#192743}.poster2 i{border-color:#7295d5}.poster3{background:#edc1ae;color:#491c21}.poster3 i{border-color:#bb6358}.textTile{background:#eeeee9;color:#2c2c28;justify-content:center;font-size:18px;overflow-wrap:anywhere}.visualGrid{max-width:820px;margin:20px auto}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:16px}.tile,.tile:hover{border:none;border-radius:0;padding:0;aspect-ratio:4/5;overflow:hidden;background:#f1f1ed}.tile:hover{opacity:.88}.tile>*{width:100%;height:100%;object-fit:cover;margin:0}.tile .poster{aspect-ratio:auto}.tile .motif{height:72%;right:-45%}.tile .poster strong{font-size:11cqw}.batch+div td .bare{max-width:285px;white-space:normal}.batch+div td{padding:11px 8px}.planner input[type=checkbox]{width:16px;height:16px;accent-color:#282927}.calnav label{font-size:12px;margin:0;gap:5px;font-weight:500}.calnav button{padding:8px 9px}.calnav h2{min-width:135px;text-align:center}.cell:has(.event[draggable=true]) .event{cursor:grab}.compact .cell{min-height:68px}.compact .event small:last-child{display:none}.memo{display:block;border-radius:4px;border:0;font-size:11px;padding:6px 8px;background:#fff0bd;text-align:left;margin-block:5px;word-break:break-word;width:100%}.memo1{background:#e2edfc}.memo2{background:#e3f4ea}.memo3{background:#f9e3ec}.memo4{background:#ede6ff}.memo5{background:#ecece9}.emptyPlan{padding:55px 5px;display:grid;justify-items:center;gap:10px;text-align:center}
 .wide-editor{width:min(1070px,96vw);max-height:94dvh;padding:23px 28px}.split-edit{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);align-items:start;gap:30px;margin-top:18px}.split-edit>div{min-width:0}.split-edit .mock{border:1px solid var(--b);border-radius:12px;overflow:hidden}.livePreview{position:sticky;top:5px}.destinations{margin:15px 0;padding-block:14px;border-block:1px solid var(--b)}.destination{font-size:12px;padding:6px 9px;gap:6px}.destination[aria-pressed=true],#variants .chosen-mode{background:#282926;color:white;border-color:#282926}.destination .network{width:20px;height:20px}.wide-editor form>.primary{position:sticky;bottom:0;width:auto;margin-left:auto;padding-inline:24px}.teamnotes{margin-top:19px}.fb{margin-top:10px;border-top:1px solid var(--b);padding-block:10px}.fb small{display:inline}.fb p{white-space:pre-wrap}.sharepage{padding:15px 25px 50px;max-width:620px;margin:auto}.sharepage .mock{margin:17px 0;border:1px solid var(--b);border-radius:12px}.sharepage .brand{margin-left:0}#variants label{display:flex}.sharepage img{max-width:100%}
 @media(max-width:1270px){.feed-layout{gap:18px;grid-template-columns:minmax(175px,1fr) minmax(320px,2fr) 165px}.contextPanel button{font-size:12px}.modebar button{padding:7px}.railrow{padding-inline:6px}}
@@ -274,15 +286,18 @@ x.feedback.push({id:uid(),at:new Date().toISOString(),by:u.name,...take(d,'text 
 if(op==='inbox'){
 check(!external&&Array.isArray(d.entries)&&d.entries.length<=300)
 p.inbox??=[]
+const inboxCats=['Grievances','Discussion','Approvals']
 for(let r of d.entries){
-let entry=take(r,'channel kind author text sentiment remoteId')
+let entry=take(r,'channel kind author text sentiment remoteId category')
 check(channels.includes(entry.channel)&&['Comment','DM','Mention'].includes(entry.kind)&&entry.text&&entry.author,'Check channel, type, author and message')
+if(!inboxCats.includes(entry.category))entry.category=entry.sentiment==='Negative'?'Grievances':/approv|sign[- ]?off|confirm/i.test(entry.text)?'Approvals':'Discussion'
 if(entry.remoteId&&p.inbox.some(v=>v.channel===entry.channel&&v.remoteId===entry.remoteId))continue
 p.inbox.unshift({...entry,id:uid(),status:'Open',owner:'',reply:'',at:new Date().toISOString()})}
 return}
 if(op==='triage'){
 let z=p.inbox?.find(v=>v.id===id);check(!external&&z&&(!z.attempt||z.reply===d.reply)&&['Open','Later','Done'].includes(d.status))
-Object.assign(z,take(d,'status owner reply sentiment'));return}
+if(d.category&&!['Grievances','Discussion','Approvals'].includes(d.category))delete d.category
+Object.assign(z,take(d,'status owner reply sentiment category'));return}
 if(op==='template'){
 check(!external&&clean(d.name)&&clean(d.copy))
 p.templates??=[];p.templates.push(take(d,'name copy tags first alt format asset label'));return}
@@ -420,7 +435,9 @@ const server=location.protocol==='http:'||location.protocol==='https:',localUser
 let db,p,page=0,filter=-1,period=14,store,mode='Month',cursor=day(),range=30
 const pages=['Overview','Campaigns','Content planner','Approvals','Lead CRM','Clients','Workspace','Creative library','Publishing','Analytics','Team & tasks','Agency overview','Client portal','Social inbox','Listening']
 const icons=['layout-dashboard','megaphone','calendar-days','circle-check','users','boxes','settings','images','send','chart-no-axes-combined','list-checks','building-2','messages-square','inbox','radio']
-const guest=()=>db.user.role==='Client',manage=()=>['Admin','Manager'].includes(db.user.role),admin=()=>db.user.role==='Admin'
+const guest=()=>db.user.role==='Client',creator=()=>db.user.role==='Creator',manage=()=>['Admin','Manager'].includes(db.user.role),admin=()=>db.user.role==='Admin'
+const roleLabel=()=>admin()?'Founder · Start Smart':creator()?'Creative Team':guest()?'Client Portal':db.user.role
+const dashboardTitle=()=>admin()?'Founder dashboard':creator()?'Creative team dashboard':guest()?'Client dashboard':'Overview'
 const btn=(t,action,cls='')=>'<button type="button" class="'+cls+'" onclick="'+action+'">'+t+'</button>'
 const optional=(...arg)=>field(...arg).replaceAll('required','')
 const named=(t,k,a,v)=>'<label>'+t+'<select name="'+k+'">'+a.map(s=>'<option '+(s===v?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'
@@ -453,7 +470,7 @@ if(!db){
 db=JSON.parse(localStorage.getItem('orbitV1')||'null')||{products:[demo()],idx:0}
 db.products.forEach(normalize);db.user=localUser;await getLocal(db)}}
 if(!server&&!db.sampleClientsV1){addSampleClients(db.products);db.sampleClientsV1=true;await getLocal(db)}
-if(!server&&db.products.some(x=>x.demo&&!x.messages)){db.products.forEach(sampleThread);await getLocal(db)}if(!server&&db.products.map(populateExamples).some(Boolean))await getLocal(db);p=db.products[db.idx||0];go(guest()||p&&location.hash==='#portal'?12:p&&location.hash==='#planner'?2:0)}
+if(!server&&db.products.some(x=>x.demo&&!x.messages)){db.products.forEach(sampleThread);await getLocal(db)}if(!server&&db.products.map(populateExamples).some(Boolean))await getLocal(db);p=db.products[db.idx||0];go(p&&location.hash==='#portal'?12:p&&location.hash==='#planner'?2:0)}
 function login(first){
 $('aside').style.display='none';$('main').style.margin=0
 $('main').innerHTML='<div class="login card">'+brand+'<h2>'+(first?'Create agency administrator':'Sign in to your workspace')+'</h2><form>'+field('Username','name')+field('Password'+(first?' · 10+ characters':''),'password','','password')+'<p id="notice"></p><button class="primary">'+(first?'Create account':'Sign in')+'</button></form></div>'
@@ -481,15 +498,16 @@ modal('Reminders',postsList(reminders())+p.tasks.filter(t=>!t.done&&t.date<=day(
 function render(){
 recordPage()
 let {pos,changed}=keepPlace();let navScroll=$('aside nav')?.clientHeight?$('aside nav').scrollTop:lastNavTop
-let nav=guest()?[12,3,2,9]:!p?[0,5,6]:[0,2,12,1,7,3,8,13,14,9,4,11,5,10,6]
+let nav=guest()?[0,12,3,2,9]:creator()?[0,2,7,10,3,12,13]:!p?[0,5,6]:admin()?[0,11,5,1,2,12,7,3,8,13,14,9,4,10,6]:[0,2,12,1,7,3,8,13,14,9,4,10,6]
 let count=p?.posts.filter(x=>[1,5].includes(x.state)).length
 $('aside').id='sidePanel'
-let sideMarkup='<div class="navhead">'+brand+'<button type="button" id="closeSide" title="Close sidebar" aria-label="Close sidebar" aria-controls="sidePanel" onclick="sidebarToggle(false)">'+icon('panel-left-close')+'</button></div><nav>'+nav.map(i=>(i===11?channelLinks()+'<small>Agency</small>':i===1?'<small>Marketing</small>':'')+btn(icon(icons[i])+pages[i]+(i===12?'<span class="msg-count"></span>':'')+(i===3&&count?'<span class="badge">'+count+'</span>':''),'go('+i+')',page===i?'active':'')).join('')+'</nav><div class="spacer"></div><div class="profile row"><div class="avatar">'+esc(db.user.name[0])+'</div><div class="grow"><b>'+esc(db.user.name)+'</b><small>'+(server?db.user.role:'Local workspace')+'</small></div>'+(server?btn(icon('log-out')+'<span class="sr">Sign out</span>','logout()','bare'):'')+'</div>'
+let sideMarkup='<div class="navhead">'+brand+'<button type="button" id="closeSide" title="Close sidebar" aria-label="Close sidebar" aria-controls="sidePanel" onclick="sidebarToggle(false)">'+icon('panel-left-close')+'</button></div><nav>'+nav.map(i=>(i===11&&!admin()?channelLinks()+'<small>Agency</small>':i===1&&!guest()?'<small>Marketing</small>':i===10&&admin()?channelLinks()+'<small>Operations</small>':'')+btn(icon(icons[i])+(i===0?dashboardTitle():pages[i])+(i===12?'<span class="msg-count"></span>':'')+(i===3&&count?'<span class="badge">'+count+'</span>':''),'go('+i+')',page===i?'active':'')).join('')+'</nav><div class="spacer"></div><div class="profile row"><div class="avatar">'+esc(db.user.name[0])+'</div><div class="grow"><b>'+esc(db.user.name)+'</b><small>'+(server?roleLabel():'Local workspace')+'</small></div>'+(server?btn(icon('log-out')+'<span class="sr">Sign out</span>','logout()','bare'):'')+'</div>'
 updateShell(sideMarkup,'aside');$('aside nav').onscroll=e=>{if(e.target.isConnected)lastNavTop=e.target.scrollTop};let n=p?reminders().length+p.tasks.filter(t=>!t.done&&t.date<=day()).length:0
-let headMarkup='<div class="row">'+'<button id="openSide" type="button" class="menu" title="Open sidebar" aria-label="Open sidebar" aria-controls="sidePanel" onclick="event.stopPropagation();sidebarToggle(true)">'+icon('panel-left-open')+'</button>'+(p?clientPicker():'')+'</div><div class="row">'+(p?btn(icon('bell')+'<span class="sr">Reminders</span>'+(n?' '+n:''),'alerts()','bare')+(!guest()?btn(icon('notebook-pen')+' Plan campaign','strategy()'):''):'')+'</div>'
-updateShell(headMarkup,'header');let action=[['campaign','campaign'],['campaign','campaign'],['post','post'],null,['lead','lead'],admin()?['client','product']:null,null,['asset','upload'],null,null,['task','task'],admin()?['client','product']:null][page]
+let clientHead=p?(db.products.length>1?clientPicker():'<div class="row" style="gap:9px">'+clientLogo(p)+'<b>'+esc(p.name)+'</b></div>'):''
+let headMarkup='<div class="row">'+'<button id="openSide" type="button" class="menu" title="Open sidebar" aria-label="Open sidebar" aria-controls="sidePanel" onclick="event.stopPropagation();sidebarToggle(true)">'+icon('panel-left-open')+'</button>'+clientHead+'</div><div class="row">'+(p?btn(icon('bell')+'<span class="sr">Reminders</span>'+(n?' '+n:''),'alerts()','bare')+(manage()?btn(icon('notebook-pen')+' Plan campaign','strategy()'):creator()?btn(icon('upload')+' Upload creative','upload()'):''):'')+'</div>'
+updateShell(headMarkup,'header');let action=[admin()?['client','product']:creator()?['post','post']:guest()?null:['campaign','campaign'],manage()?['campaign','campaign']:null,['post','post'],null,manage()?['lead','lead']:null,admin()?['client','product']:null,null,['asset','upload'],null,null,['task','task'],admin()?['client','product']:null][page]
 let intro=['Leads by current stage · Last '+period+' days','Track progress against each campaign’s lead target.','Plan production and review upcoming deadlines.','Manager review comes before client sign-off.','Manage enquiries and sales outcomes.','Manage client briefs, brand assets and account details.','Access, automation and data export.','Reusable images and videos for '+(p?.name||''),'Approved posts, delivery checks and performance data.','Performance by publication date.','Workload, assignments and deadlines.','Compare client activity across your workspaces.'][page]
-if(!p&&page===0)action=['client','product'];let title='<div class="between wrap"><div><h1>'+pages[page]+'</h1>'+([0,12,1,7,5,2,4,8,9,10,11,13,14].includes(page)?'':'<p>'+esc(intro)+'</p>')+'</div>'+(!guest()&&action?btn(icon('plus')+' New '+action[0],action[1]+'()','primary'):'')+'</div>'
+if(!p&&page===0)action=admin()?['client','product']:null;let pageHeading=page===0?dashboardTitle():pages[page];let title='<div class="between wrap"><div><h1>'+pageHeading+'</h1>'+([0,12,1,7,5,2,4,8,9,10,11,13,14].includes(page)?'':'<p>'+esc(intro)+'</p>')+'</div>'+(!guest()&&action?btn(icon('plus')+' New '+action[0],action[1]+'()','primary'):'')+'</div>'
 let cf='<select aria-label="Campaign filter" onchange="filter=+this.value;render()"><option value="-1">All campaigns</option>'+opts((p?.campaigns||[]).map(x=>x.name),filter)+'</select>'
 let views=[()=>p?home():card('Welcome to Start Smart','<p>Add your first client to see upcoming content, campaign performance and leads here.</p>',view(5,'Clients')),()=>card('Campaigns',campaigns()),()=>planner(cf),()=>card('Awaiting review',postsList(p.posts.filter(x=>[1,5].includes(x.state))))+card('Revision requests',postsList(p.posts.filter(x=>x.state===6))),()=>card('Leads',p.leads.map((l,i)=>filter>=0&&l.c!==filter?'':btn('<span class="grow">'+esc(l.name)+'<small>'+esc(p.campaigns[l.c].name)+' · '+date(l.date)+'</small></span><span class="pill gray">'+stages[l.stage]+'</span>'+icon('chevron-right'),'lead('+i+')','entry')).join('')||empty('No leads recorded.'),cf),clients,workspace,library,queue,analytics,team,agency,portal,()=>inbox(false),()=>inbox(true)]
 $('#body').innerHTML=title+'<div class="stack">'+views[page]()+'</div>'
@@ -563,7 +581,7 @@ let r=report(p,day(1-range),day()),m=r.total
 return card('Post performance','<div class="grid">'+['Published','Reach','Impressions','Engagement rate'].map(k=>'<div class="stat"><small>'+k+'</small><strong>'+m[k].toLocaleString()+'</strong></div>').join('')+'</div><p>'+m['With metrics']+' of '+m.Published+' published posts measured. Engagement is interactions divided by summed reach. Repeat viewers may be counted more than once.</p>','<div class="row wrap"><select onchange="range=+this.value;render()">'+[7,30,90].map(n=>'<option value="'+n+'" '+(range===n?'selected':'')+'>Last '+n+' days</option>').join('')+'</select>'+btn('Download PDF','reportFile()','primary')+'</div>')+card('Campaign breakdown',table(['Campaign',...Object.keys(m)],r.rows.map(v=>[esc(v.name),...Object.keys(m).map(k=>v[k])]).concat([['Total',...Object.values(m)]])))+card('Report archive',p.reports.map((r,i)=>btn(r.kind+(r.notifyError?' · Notification failed':'')+' · '+r.from+' – '+r.to+' '+icon('download'),'reportFile('+i+')','entry')).join('')||empty(server?'The server prepares reports for completed weeks and months.':'Run Start-Smart.cmd for recurring reports.'))+(guest()?'':comparison())}
 function workspace(){
 let auth=server?(admin()?card('Sign-in accounts',table(['User','Role','Client',''],db.users.map((v,i)=>[esc(v.name),v.role,esc(db.products.find(a=>a.id===v.client)?.name||'All clients'),v.name===db.user.name?'You':btn('Revoke','revoke('+i+')')])),p?btn('Add login','newUser()'):''):''):card('Single-user mode','<p>Open Start-Smart.cmd to use authenticated accounts and scheduled reports. The server has its own data store.</p>')
-return auth+(manage()&&p?flowPanel():'')+card('Connections','<p>Strategy drafting · '+(db.ai?'OpenAI available':'Local templates')+'</p><p>Publishing and metrics · '+(db.hook?'Webhook configured':'Manual')+'</p><p>Reminder and report webhook · '+(db.notify?'Configured':'Off')+'</p><p>Use public handles in Clients. Credentials belong on the server.</p>')+card('Workspace data','<p>Exports include client content and media. Store them privately.</p>',btn('Export JSON','backup()'))}
+return auth+(manage()&&p?flowPanel():'')+card('Connections','<p>Instagram Graph API (auto-publish posts &amp; reels) · '+(db.meta?.instagram?'Connected':'Not configured')+'</p><p>Facebook Page API (auto-publish posts &amp; reels) · '+(db.meta?.facebook?'Connected':'Not configured')+'</p><p>Strategy drafting · '+(db.ai?'OpenAI available':'Local templates')+'</p><p>Custom publishing webhook · '+(db.hook?'Active':'Manual')+'</p><p>Reminder and report webhook · '+(db.notify?'Configured':'Off')+'</p><p>Use public handles in Clients. API tokens belong in Render environment variables.</p>')+card('Workspace data','<p>Exports include client content and media. Store them privately.</p>',btn('Export JSON','backup()'))}
 function newUser(){modal('New sign-in',field('Username','name')+field('Password · minimum 10 characters','password','','password')+named('Role','role',roles.slice(1))+named('Client','choice',db.products.map((v,i)=>i+1+' · '+v.name)),async d=>{d.client=db.products[parseInt(d.choice)-1].id;db=await api('user',d);p=db.products.find(t=>t.id===p.id);go(6)})}
 async function revoke(i){if(confirm('Remove this sign-in and end access?')){db=await api('remove',{id:db.users[i].id});p=db.products.find(t=>t.id===p.id);go(6)}}
 async function suggest(){
@@ -582,18 +600,77 @@ let fields=result.posts.map((t,i)=>'<details '+(!i?'open':'')+'><summary>'+esc(t
 modal('Review campaign',field('Strategy','brief',result.brief,'area')+fields,v=>{d.brief=v.brief;d.posts=result.posts.map((t,i)=>Object.fromEntries(['title','copy','format','date','tags','direction'].map(k=>[k,v[k+i]]).concat([['time','10:00']])));cursor=d.date;mode='List';return act('campaign',d,null,2,p.campaigns.length)},'Create campaign and '+count+' drafts')
 },'Generate plan')}
 
-function home(){
+function founderDashboard(){
+let clients=db.products
+let totalCampaigns=clients.reduce((n,v)=>n+v.campaigns.length,0)
+let totalLeads=clients.reduce((n,v)=>n+v.leads.length,0)
+let totalWon=clients.reduce((n,v)=>n+v.leads.filter(l=>l.stage===4).length,0)
+let totalReview=clients.reduce((n,v)=>n+v.posts.filter(t=>[1,5].includes(t.state)).length,0)
+let totalTasks=clients.reduce((n,v)=>n+v.tasks.filter(t=>!t.done).length,0)
+let totalReach=clients.reduce((n,v)=>n+stats(v,'0000','9999').Reach,0)
+let banner='<section class="card role-banner founder"><div class="between wrap"><div><span class="role-tag">Founder · Start Smart</span><h2>Executive command center</h2><p>Company-wide visibility across all '+clients.length+' client workspaces, revenue pipeline, approvals, and team delivery.</p></div><div class="row wrap">'+btn(icon('plus')+' New client','product()','primary')+btn(icon('building-2')+' Agency overview','go(11)')+btn(icon('settings')+' Manage logins','go(6)')+'</div></div></section>'
+let kpis='<section class="card"><div class="numbers exec-grid"><div><span>Active clients</span><b>'+clients.length+'</b></div><div><span>Active campaigns</span><b>'+totalCampaigns+'</b></div><div><span>Pipeline leads</span><b>'+totalLeads+'</b></div><div><span>Deals won</span><b>'+totalWon+'</b></div><div><span>Awaiting sign-off</span><b>'+totalReview+'</b></div><div><span>Open team tasks</span><b>'+totalTasks+'</b></div><div><span>Total reach</span><b>'+totalReach.toLocaleString()+'</b></div></div></section>'
+let portfolio=card('Client portfolio health',table(['Client','Campaigns','In review','Scheduled','Published','Leads',''],clients.map((v,i)=>{let m=stats(v,'0000','9999');return [btn(esc(v.name)+(v.demo?' · Sample':''),'pick('+i+')','link'),v.campaigns.length,v.posts.filter(t=>[1,5].includes(t.state)).length,v.posts.filter(t=>t.state===3).length,m.Published,v.leads.length,v===p?'<span class="pill">Active</span>':btn('Open','pick('+i+')')]})),view(5,'Manage clients'))
+let attention=[]
+for(let i=0;i<clients.length;i++){
+let v=clients[i]
+for(let t of v.posts)if([1,5,7].includes(t.state))attention.push({client:v,idx:i,post:t})
+}
+let radar=attention.slice(0,5).map(({client,idx,post})=>'<div class="upcoming"><div class="when"><small>'+date(post.date).split(' ')[0]+'</small><b>'+new Date(post.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(post.title)+'</b><small>'+esc(client.name)+' · '+esc(post.channel)+' · '+esc(post.format)+'</small>','pick('+idx+').then(()=>go(3))','name-link')+status(post)+'</div>').join('')
+let clientOverview=p?standardOverview():''
+return banner+kpis+'<div class="worktop">'+portfolio+card('Approvals & delivery radar',radar||empty('All client deliverables are on track.'),view(3,'Review queue'))+'</div>'+clientOverview
+}
+
+function teamDashboard(){
+let drafts=p.posts.filter(t=>t.state===0)
+let revisions=p.posts.filter(t=>t.state===6)
+let inReview=p.posts.filter(t=>[1,5].includes(t.state))
+let openTasks=p.tasks.filter(t=>!t.done).sort((a,b)=>a.date.localeCompare(b.date))
+let banner='<section class="card role-banner team"><div class="between wrap"><div><span class="role-tag">Creative Team · Designers &amp; Editors</span><h2>Production &amp; creative workspace</h2><p>Focused queue for '+esc(p.name)+' — craft drafts, resolve revisions, upload creative assets, and track deadlines.</p></div><div class="row wrap">'+btn(icon('plus')+' New post','post()','primary')+btn(icon('upload')+' Upload creative','upload()')+btn(icon('list-checks')+' New task','task()')+'</div></div></section>'
+let kpis='<section class="card"><div class="numbers exec-grid"><div><span>Revisions needed</span><b>'+revisions.length+'</b></div><div><span>Drafts in progress</span><b>'+drafts.length+'</b></div><div><span>In review</span><b>'+inReview.length+'</b></div><div><span>Open tasks</span><b>'+openTasks.length+'</b></div><div><span>Creative assets</span><b>'+p.assets.length+'</b></div></div></section>'
+let priority=[...revisions,...drafts].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6)
+let queueRows=priority.map(t=>'<div class="upcoming"><div class="when"><small>'+date(t.date).split(' ')[0]+'</small><b>'+new Date(t.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(t.title)+'</b><small>'+network(t.channel)+' '+esc(t.channel)+' · '+esc(t.format)+' · '+esc(t.owner||'Unassigned')+'</small>','post('+p.posts.indexOf(t)+')','name-link')+status(t)+btn(icon('message-square')+'<span class="sr">Discuss '+esc(t.title)+'</span>','discuss(&quot;'+t.id+'&quot;)','bare')+'</div>').join('')
+let taskRows=openTasks.slice(0,6).map(t=>btn('<span class="grow"><b>'+esc(t.title)+'</b><small>'+esc(t.owner||'Unassigned')+' · Due '+date(t.date)+'</small></span><span class="pill '+(t.date<day()?'amber':'gray')+'">'+(t.date<day()?'Overdue':'Open')+'</span>','task('+p.tasks.indexOf(t)+')','entry')).join('')
+let recentAssets=p.assets.slice(0,4).map(a=>'<div>'+media(a)+'<b>'+esc(a.name)+'</b></div>').join('')
+let upcoming=p.posts.filter(t=>[2,3].includes(t.state)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5)
+let schedRows=upcoming.map(t=>'<div class="upcoming"><div class="when"><small>'+date(t.date).split(' ')[0]+'</small><b>'+new Date(t.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(t.title)+'</b><small>'+network(t.channel)+' '+esc(t.channel)+' · '+esc(t.format)+' · '+esc(t.time)+'</small>','post('+p.posts.indexOf(t)+')','name-link')+status(t)+'</div>').join('')
+return banner+kpis+'<div class="worktop">'+card('Priority queue · Revisions & drafts',queueRows||empty('No pending drafts or revisions. Create a post to get started.'),view(2,'Content planner'))+card('Production tasks',taskRows||empty('All production tasks are complete.'),view(10,'All tasks'))+'</div><div class="worktop">'+card('Recent creative assets','<div class="assets">'+(recentAssets||empty('Upload images or videos for upcoming posts.'))+'</div>',view(7,'Creative library'))+card('Approved & scheduled next',schedRows||empty('No upcoming scheduled posts yet.'),view(2,'Calendar'))+'</div>'
+}
+
+function clientDashboard(){
+let all=p.progress||p.posts
+let live=all.filter(t=>t.state===4).length
+let waiting=p.posts.filter(t=>t.state===5)
+let approved=p.posts.filter(t=>[2,3,8].includes(t.state))
+let m=stats(p,'0000','9999')
+let banner='<section class="card role-banner client"><div class="between wrap"><div class="row">'+clientLogo(p)+'<div><span class="role-tag">Client Brand Portal</span><h2>'+esc(p.name)+'</h2><p>Review deliverables awaiting your sign-off, message your agency team, and track campaign results.</p></div></div><div class="row wrap">'+btn(icon('messages-square')+' Open Client Portal','go(12)','primary')+btn(icon('chart-no-axes-combined')+' Reports & Analytics','go(9)')+'</div></div></section>'
+let kpis='<section class="card"><div class="numbers exec-grid"><div><span>Awaiting your approval</span><b>'+waiting.length+'</b></div><div><span>Approved &amp; scheduled</span><b>'+approved.length+'</b></div><div><span>Published</span><b>'+live+'</b></div><div><span>Total reach</span><b>'+m.Reach.toLocaleString()+'</b></div></div><div class="between overview-total" style="margin-top:16px"><span>'+live+' of '+all.length+' deliverables published</span><b>'+(all.length?Math.round(100*live/all.length)+'%':'')+'</b></div><progress max="'+(all.length||1)+'" value="'+live+'"></progress></section>'
+let signOffRows=waiting.map(t=>'<div class="upcoming"><div class="when"><small>'+date(t.date).split(' ')[0]+'</small><b>'+new Date(t.date+'T12:00').getDate()+'</b></div><div class="grow"><b>'+esc(t.title)+'</b><small>'+network(t.channel)+' '+esc(t.channel)+' · '+esc(t.format)+' · '+esc(t.time)+'</small></div><div class="row">'+btn('Review','post('+p.posts.indexOf(t)+')','primary')+btn(icon('message-square')+'<span class="sr">Discuss</span>','discuss(&quot;'+t.id+'&quot;)','bare')+'</div></div>').join('')
+let msgs=(p.messages||[]).slice(-4).reverse().map(msg=>'<div class="entry" style="cursor:default"><span class="grow"><b>'+esc(msg.author)+'</b> <small style="display:inline">'+esc(msg.role)+'</small><p style="margin:4px 0 0">'+esc(msg.text)+'</p></span></div>').join('')
+let activeCampaigns=p.campaigns.map(c=>'<div class="entry" style="cursor:default"><span class="grow"><b>'+esc(c.name)+'</b></span><span class="pill gray">'+network(c.channel)+' '+esc(c.channel)+'</span></div>').join('')
+return banner+kpis+'<div class="worktop">'+card('Needs your sign-off',signOffRows||empty('You are all caught up! No deliverables waiting for approval.'),view(3,'All approvals'))+card('Recent agency messages',msgs||empty('No messages yet. Start a conversation in the Client Portal.'),view(12,'Open chat'))+'</div>'+card('Active campaigns',activeCampaigns||empty('Your agency will share active campaigns here.'),view(2,'Content calendar'))
+}
+
+function standardOverview(){
 let next=p.posts.filter(t=>t.state!==4).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5)
 let total=p.posts.length,live=p.posts.filter(t=>t.state===4).length
 let rows=next.map(t=>'<div class="upcoming"><div class="when"><small>'+date(t.date).split(' ')[0]+'</small><b>'+new Date(t.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(t.title)+'</b><small>'+network(t.channel)+' '+esc(t.channel)+' · '+esc(t.format)+' · '+esc(t.time)+'</small>','post('+p.posts.indexOf(t)+')','name-link')+status(t)+btn(icon('message-square')+'<span class="sr">Discuss '+esc(t.title)+'</span>','discuss(&quot;'+t.id+'&quot;)','bare')+'</div>').join('')
 let groups=[['In production',[0,6],2],['Internal review',[1],3],['Client approval',[5],12],['Approved',[2],8],['Scheduled',[3,8],8],['Published',[4],8],['Delivery issue',[7],8]]
 let counts=groups.map(([name,s,idx],i)=>{let n=p.posts.filter(t=>s.includes(t.state)).length;return !n&&i===6?'':btn('<span class="status stage'+s[0]+'">'+name+'</span><b>'+n+'</b>',idx===12?'resetPortal();group=&quot;Approval&quot;;go(12)':'go('+idx+')','count')}).join('')
 let summary='<div class="between overview-total"><span>'+live+' of '+total+' published</span><b>'+(total?Math.round(100*live/total)+'%':'')+'</b></div><progress max="'+(total||1)+'" value="'+live+'"></progress>'+counts
-let series=offset=>Array.from({length:period},(_,i)=>p.leads.filter(l=>l.date===day(i+1-period-offset)).length)
 let leads=p.leads.filter(l=>l.date>=day(1-period)&&l.date<=day())
 let key=['Total leads','Qualified','Demos booked','Deals won'].map((k,i)=>'<div><span>'+k+'</span><b>'+(i?leads.filter(t=>t.stage===[0,2,3,4][i]).length:leads.length)+'</b></div>').join('')
 let range='<select aria-label="Reporting period" onchange="period=+this.value;render()">'+[7,14,21].map(n=>'<option value="'+n+'" '+(period===n?'selected':'')+'>Last '+n+' days</option>').join('')+'</select>'
-return '<div class="worktop">'+card('Upcoming content',rows||empty('No upcoming posts. Create a campaign to start planning.'),view(2,'Calendar'))+card('Production status',summary,view(12,'Client portal'))+'</div>'+card('Lead activity','<div class="numbers">'+key+'</div><div class="legend row"><i></i>Current period <i></i>Previous period</div>'+'<div id="trend"></div>',range)+card('Campaign performance',campaigns(),view(1))}
+return '<div class="worktop">'+card('Upcoming content',rows||empty('No upcoming posts. Create a campaign to start planning.'),view(2,'Calendar'))+card('Production status',summary,view(12,'Client portal'))+'</div>'+card('Lead activity','<div class="numbers">'+key+'</div><div class="legend row"><i></i>Current period <i></i>Previous period</div>'+'<div id="trend"></div>',range)+card('Campaign performance',campaigns(),view(1))
+}
+
+function home(){
+if(guest())return clientDashboard()
+if(creator())return teamDashboard()
+if(admin())return founderDashboard()
+return standardOverview()
+}
+
 function drawTrend(){
 let host=$('#trend')
 if(!host||page!==0)return
@@ -607,6 +684,7 @@ a.messages=[['Nina Patel','Client','Could we move the booking demo ahead of the 
 if(post)a.messages.push({id:uid(),user:'sample1',author:'Maya Chen',role:'Manager',text:'Could you check the wording of the invitation before we schedule this?',topic:post.id,at:new Date(Date.now()-8*60000).toISOString()})}
 
 let topic='',scope=-1,group='All',sending=false,polling=false
+let mediaRecorder=null,voiceChunks=[],voiceStream=null,recording=false,recStarted=0,recTimer=null,pendingVoice=null
 const drafts=new Map(),quotes=new Map()
 const keyFor=()=>[db.user.id||'device',p.id,topic].join(':')
 const deliverables=()=>p.progress||p.posts
@@ -614,6 +692,7 @@ const messages=()=>p.messages||[]
 const readable=['In production','In review','Approved','Scheduled','Published','Client approval','Revisions','Delivery issue','Publishing']
 const status=x=>'<span class="status stage'+x.state+'">'+esc(guest()?readable[x.state]:states[x.state])+'</span>'
 const initials=name=>name.split(/\s+/).map(t=>t[0]).slice(0,2).join('').toUpperCase()
+const fmtDur=s=>{let n=Math.max(0,Math.round(Number(s)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function readKey(id){return 'seen:'+p.id+':'+(db.user.id||'local')+':'+id}
 function unread(id=null){
 if(!p)return 0
@@ -638,22 +717,76 @@ function discuss(id){resetPortal();showConversation(deliverables().findIndex(v=>
 function subjectOptions(){
 let choices=[{id:'',title:'General discussion'},...deliverables()]
 return choices.map(v=>{let n=unread(v.id);return '<option value="'+esc(v.id)+'" '+(v.id===topic?'selected':'')+'>'+esc(v.title)+(n&&topic!==v.id?' ('+n+' new)':'')+'</option>'}).join('')}
-function quoteBox(m){return '<blockquote><b>'+esc(m.author)+'</b> '+esc(m.text.slice(0,125))+(m.text.length>125?'…':'')+'</blockquote>'}
+function quoteBox(m){
+let summary=m.text?m.text.slice(0,125)+(m.text.length>125?'…':''):(m.voice?'Voice note'+(m.voiceDuration?' ('+fmtDur(m.voiceDuration)+')':''):'')
+return '<blockquote><b>'+esc(m.author)+'</b> '+esc(summary)+'</blockquote>'}
+function voiceBubble(m){
+if(!m.voice)return ''
+return '<div class="voice-note"><span class="voice-meta">'+icon('mic')+' Voice note'+(m.voiceDuration?' · '+fmtDur(m.voiceDuration):'')+'</span><audio controls preload="metadata" src="'+esc(m.voice)+'"></audio></div>'}
 function feed(){
 let list=thread(topic),prev='',map=new Map(list.map(m=>[m.id,m]))
 return list.map(m=>{
 let at=new Date(m.at),label=iso(at)===day()?'Today':at.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),r=map.get(m.reply),line=prev!==label?'<div class="divider">'+label+'</div>':''
 prev=label
-return line+'<article><span class="initial '+(m.role==='Client'?'client':'')+'">'+esc(initials(m.author))+'</span><div class="grow"><div class="author"><b>'+esc(m.author)+'</b> <small>'+esc(m.role)+'</small><time>'+esc(at.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))+'</time></div>'+(r?quoteBox(r):'')+'<div class="message">'+esc(m.text)+'</div>'+btn('Reply','replyTo('+messages().indexOf(m)+')','reply')+'</div></article>'
-}).join('')||'<div class="no-chat"><h3>Start a conversation</h3><p>'+(server?'Messages here are shared with the client and their agency team.':'Open the server edition for conversations with signed-in clients.')+'</p></div>'}
+return line+'<article><span class="initial '+(m.role==='Client'?'client':'')+'">'+esc(initials(m.author))+'</span><div class="grow"><div class="author"><b>'+esc(m.author)+'</b> <small>'+esc(m.role)+'</small><time>'+esc(at.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))+'</time></div>'+(r?quoteBox(r):'')+(m.text?'<div class="message">'+esc(m.text)+'</div>':'')+voiceBubble(m)+btn('Reply','replyTo('+messages().indexOf(m)+')','reply')+'</div></article>'
+}).join('')||'<div class="no-chat"><h3>Start a conversation</h3><p>'+(server?'Send a message or record a voice note with the client and agency team.':'Open the server edition for conversations with signed-in clients.')+'</p></div>'}
 function replyTo(i){
 let k=keyFor(),m=messages()[i]
 if(m)quotes.set(k,m.id);else quotes.delete(k)
 $('#quoted').innerHTML=m?quoteBox(m)+btn(icon('x')+'<span class="sr">Cancel reply</span>','replyTo(-1)','bare'):''
 $('#compose').focus({preventScroll:true})}
+function voiceBarMarkup(){
+if(recording){
+let elapsed=Math.max(0,Math.floor((Date.now()-recStarted)/1000))
+return '<div class="voice-bar recording"><span class="rec-dot"></span><b>Recording voice note · <span id="recTime">'+fmtDur(elapsed)+'</span></b><div class="row">'+btn('Stop','toggleVoice()','primary')+btn(icon('x')+'<span class="sr">Cancel</span>','clearVoice()','bare')+'</div></div>'}
+if(pendingVoice){
+return '<div class="voice-bar ready"><span class="voice-meta">'+icon('mic')+' Ready · '+fmtDur(pendingVoice.duration)+'</span><audio controls src="'+esc(pendingVoice.dataUrl)+'"></audio>'+btn(icon('x')+'<span class="sr">Remove voice note</span>','clearVoice()','bare')+'</div>'}
+return ''}
+function syncVoiceUI(){
+let bar=$('#voicebar');if(bar)bar.innerHTML=voiceBarMarkup()
+let micBtn=$('#voiceBtn')
+if(micBtn){micBtn.classList.toggle('recording',recording);micBtn.innerHTML=icon('mic')+'<span>'+(recording?'Stop':'Voice note')+'</span>'}}
+function stopStream(){
+if(recTimer){clearInterval(recTimer);recTimer=null}
+if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null}}
+function clearVoice(){
+if(recording&&mediaRecorder&&mediaRecorder.state!=='inactive'){mediaRecorder.onstop=null;mediaRecorder.stop()}
+recording=false;mediaRecorder=null;voiceChunks=[];pendingVoice=null;stopStream();syncVoiceUI()}
+async function toggleVoice(){
+let notice=$('#chatnotice')
+if(recording){
+recording=false
+if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop()
+syncVoiceUI()
+return}
+if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){
+if(notice)notice.textContent='Voice recording is not supported in this browser.'
+return}
+try{
+voiceStream=await navigator.mediaDevices.getUserMedia({audio:true})
+let mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported?.(t))
+voiceChunks=[]
+mediaRecorder=mime?new MediaRecorder(voiceStream,{mimeType:mime}):new MediaRecorder(voiceStream)
+mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size>0)voiceChunks.push(e.data)}
+mediaRecorder.onstop=()=>{
+let duration=Math.max(1,Math.round((Date.now()-recStarted)/1000))
+let blob=new Blob(voiceChunks,{type:mediaRecorder?.mimeType||'audio/webm'})
+stopStream()
+if(blob.size>4*1024*1024){if($('#chatnotice'))$('#chatnotice').textContent='Voice note exceeded 4 MB limit.';return}
+let reader=new FileReader()
+reader.onload=()=>{pendingVoice={dataUrl:reader.result,duration};syncVoiceUI();if($('#chatnotice'))$('#chatnotice').textContent='Voice note ready. Press Send.'}
+reader.readAsDataURL(blob)}
+recStarted=Date.now();recording=true;pendingVoice=null
+mediaRecorder.start(250)
+recTimer=setInterval(()=>{let el=$('#recTime');if(el)el.textContent=fmtDur(Math.floor((Date.now()-recStarted)/1000))},500)
+syncVoiceUI()
+if(notice)notice.textContent='Recording… click Stop when finished.'
+}catch(err){
+stopStream();recording=false;syncVoiceUI()
+if(notice)notice.textContent='Microphone unavailable: '+(err?.message||'Permission denied.')}}
 function chat(){
 let k=keyFor(),reply=messages().find(m=>m.id===quotes.get(k)),x=p.posts.find(t=>t.id===topic)
-return '<section id="discussion"><div class="chattop"><div class="between"><h2>Messages</h2><small id="sync">'+(server?'Shared with team and client':'Local preview')+'</small></div><select id="topic" aria-label="Discussion" onchange="showConversation(deliverables().findIndex(t=>t.id===this.value))">'+subjectOptions()+'</select>'+(x?btn((x.state===5?'Review deliverable':'View deliverable')+icon('arrow-up-right'),'post('+p.posts.indexOf(x)+')','link'):'')+'</div><div id="feed" role="log" aria-live="polite">'+feed()+'</div><form class="compose" onsubmit="sendMessage(event)"><div id="quoted">'+(reply?quoteBox(reply)+btn(icon('x'),'replyTo(-1)','bare'):'')+'</div><textarea id="compose" maxlength="4000" rows="2" required aria-label="Message" oninput="drafts.set(keyFor(),this.value)" placeholder="Write a message…" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===&quot;Enter&quot;)this.form.requestSubmit()">'+esc(drafts.get(k)||'')+'</textarea><div class="between"><small id="chatnotice">'+(server?'Everyone on this client account can read this.':'Saved on this device')+'</small><button class="primary" '+(sending?'disabled':'')+'>Send '+icon('send')+'</button></div></form></section>'}
+return '<section id="discussion"><div class="chattop"><div class="between"><h2>Messages</h2><small id="sync">'+(server?'Shared with team and client':'Local preview')+'</small></div><select id="topic" aria-label="Discussion" onchange="showConversation(deliverables().findIndex(t=>t.id===this.value))">'+subjectOptions()+'</select>'+(x?btn((x.state===5?'Review deliverable':'View deliverable')+icon('arrow-up-right'),'post('+p.posts.indexOf(x)+')','link'):'')+'</div><div id="feed" role="log" aria-live="polite">'+feed()+'</div><form class="compose" onsubmit="sendMessage(event)"><div id="quoted">'+(reply?quoteBox(reply)+btn(icon('x'),'replyTo(-1)','bare'):'')+'</div><div id="voicebar">'+voiceBarMarkup()+'</div><textarea id="compose" maxlength="4000" rows="2" aria-label="Message" oninput="drafts.set(keyFor(),this.value)" placeholder="Write a message or record a voice note…" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===&quot;Enter&quot;)this.form.requestSubmit()">'+esc(drafts.get(k)||'')+'</textarea><div class="between wrap"><small id="chatnotice">'+(server?'Text &amp; voice notes are shared on this client account.':'Saved on this device')+'</small><div class="row"><button type="button" id="voiceBtn" class="voice-trigger '+(recording?'recording':'')+'" onclick="toggleVoice()">'+icon('mic')+'<span>'+(recording?'Stop':'Voice note')+'</span></button><button class="primary" '+(sending?'disabled':'')+'>Send '+icon('send')+'</button></div></div></form></section>'}
 function deliveryDate(t){
 let review=[0,1,5,6].includes(t.state)&&t.deadline,at=review||t.published||t.date,late=t.state!==4&&at<day()
 return '<span class="due-label '+(late?'late':'')+'">'+(late?'Overdue · ':review?'Approval due ':t.state===4?'Published ':'Planned ')+esc(new Date(at+'T12:00').toLocaleDateString('en-GB',{month:'short',day:'numeric',year:at.slice(0,4)!==day().slice(0,4)?'numeric':undefined}))+(!review&&t.state!==4?' · '+esc(t.time):'')+'</span>'}
@@ -680,8 +813,10 @@ async function sendMessage(e){
 e.preventDefault()
 if(sending)return
 let k=keyFor(),form=e.target,field=form.querySelector('textarea'),text=field.value.trim(),notice=form.querySelector('#chatnotice'),client=p.id
-if(!text){notice.textContent='Write a message before sending.';return}
+if(recording){notice.textContent='Stop recording your voice note before sending.';return}
+if(!text&&!pendingVoice){notice.textContent='Write a message or record a voice note before sending.';return}
 let a={client,topic,text,reply:quotes.get(k)||'',id:uid(),send:true,after:messages().length}
+if(pendingVoice){a.voice=pendingVoice.dataUrl;a.voiceDuration=pendingVoice.duration}
 sending=true;field.readOnly=true;form.querySelector('.primary').disabled=true;notice.textContent='Sending…'
 try{
 if(server){
@@ -689,10 +824,12 @@ let r=await api('conversation',a)
 if(p.id===client){let existing=new Set(messages().map(m=>m.id));p.messages=messages().concat(r.messages.filter(m=>!existing.has(m.id)))}}
 else{
 let copy=structuredClone(db),v=copy.products.find(w=>w.id===client)
-v.messages=[...(v.messages||[]),{id:a.id,topic:a.topic,reply:a.reply,text,author:db.user.name,user:'local',role:'Agency',at:new Date().toISOString()}]
+let localMsg={id:a.id,topic:a.topic,reply:a.reply,text,author:db.user.name,user:'local',role:'Agency',at:new Date().toISOString()}
+if(pendingVoice){localMsg.voice=pendingVoice.dataUrl;localMsg.voiceDuration=pendingVoice.duration}
+v.messages=[...(v.messages||[]),localMsg]
 await getLocal(copy);if(p.id===client){p.messages=v.messages}}
-drafts.delete(k);quotes.delete(k)
-if(page===12&&keyFor()===k){$('#compose').value='';$('#quoted').innerHTML='';scrollFeed();updateChat();scrollFeed();mark();$('#compose').focus({preventScroll:true})}
+drafts.delete(k);quotes.delete(k);pendingVoice=null
+if(page===12&&keyFor()===k){$('#compose').value='';$('#quoted').innerHTML='';syncVoiceUI();scrollFeed();updateChat();scrollFeed();mark();$('#compose').focus({preventScroll:true})}
 notice.textContent=server?'Sent':'Saved on this device'
 }catch(error){notice.textContent='Message not sent. '+error.message}
 finally{sending=false;field.readOnly=false;if($('.compose .primary'))$('.compose .primary').disabled=false}}
@@ -921,18 +1058,28 @@ await act('import',{posts});resetPlan();mode='List';render()
 function sampleCSV(social){return social?csvFile('inbox',['author','channel','kind','text','sentiment','remoteid'],[['Customer','Instagram','Comment','Can I see a demo?','Neutral','']]):csvFile('posts',postKeys,[['Product tour','Instagram',day(1),'10:00','Post','Watch our product tour.','','Launch','']])}
 
 
-let queueFilter='Open',inboxSearch='',tone='',inChannel=''
-const kinds=['Comment','DM','Mention'],sentiments=['Neutral','Positive','Negative','Unrated']
+let queueFilter='Open',inboxSearch='',tone='',inChannel='',inboxCategory='All'
+const kinds=['Comment','DM','Mention'],sentiments=['Neutral','Positive','Negative','Unrated'],inboxCategories=['Grievances','Discussion','Approvals']
+function resolveCategory(t){
+if(inboxCategories.includes(t.category))return t.category
+if(t.sentiment==='Negative')return 'Grievances'
+if(/approv|sign[- ]?off|confirm/i.test(t.text||''))return 'Approvals'
+return 'Discussion'}
+function categoryPill(cat){
+let cls=cat==='Grievances'?'cat-grievances':cat==='Approvals'?'cat-approvals':'cat-discussion'
+return '<span class="pill '+cls+'">'+esc(cat)+'</span>'}
 function inbox(listen){
-let group=(p.inbox||[]).filter(t=>(t.kind==='Mention')===listen&&(!inChannel||inChannel===t.channel)&&(!tone||tone===t.sentiment)&&[t.text,t.author,t.owner].join(' ').toLowerCase().includes(inboxSearch.toLowerCase()))
+let base=(p.inbox||[]).filter(t=>(t.kind==='Mention')===listen&&(!inChannel||inChannel===t.channel)&&(!tone||tone===t.sentiment)&&[t.text,t.author,t.owner,resolveCategory(t)].join(' ').toLowerCase().includes(inboxSearch.toLowerCase()))
+let catTabs=listen?'':'<div class="tabs inbox-cat-tabs">'+['All',...inboxCategories].map(c=>{let n=base.filter(t=>c==='All'||resolveCategory(t)===c).length;return btn(c+' <span class="tab-count">'+n+'</span>','inboxCategory=&quot;'+c+'&quot;;render()',inboxCategory===c?'selected':'')}).join('')+'</div>'
+let group=listen||inboxCategory==='All'?base:base.filter(t=>resolveCategory(t)===inboxCategory)
 let tabs='<div class="tabs">'+['Open','Later','Done','All'].map(q=>btn(q+' '+group.filter(t=>q==='All'||t.status===q).length,'queueFilter=&quot;'+q+'&quot;;render()',queueFilter===q?'selected':'')).join('')+'</div>'
 let list=group.filter(t=>queueFilter==='All'||t.status===queueFilter)
-let head='<div class="row wrap">'+btn(icon('plus')+(listen?' Add mention':' Add conversation'),'newEntry('+listen+')')+btn('Import CSV','csvImport(true)')+btn('Export','exportInbox('+listen+')')+(manage()&&db.inboxHook&&!p.demo?btn('Sync now','syncInbox()','primary'):'')+'</div><p>'+(db.inboxHook&&!p.demo?'Connector configured. '+(p.synced?'Last sync '+esc(new Date(p.synced).toLocaleString()):'Sync to fetch new items.'):'Manual workspace. Import conversations or configure the inbox connector on the server.')+'</p>'
-return head+card(listen?'Brand and competitor mentions':'Comments and direct messages','<div class="row wrap filters"><input id="searchInbox" placeholder="Search author, keyword or owner" value="'+esc(inboxSearch)+'" oninput="inboxSearch=this.value;render();document.getElementById(&quot;searchInbox&quot;).focus({preventScroll:true})">'+slimSelect(channels,inChannel,'All channels','inChannel')+slimSelect(sentiments,tone,'All sentiment','tone')+'</div>'+tabs+list.map(t=>btn(network(t.channel)+'<span class="grow"><b>'+esc(t.author)+'</b> · '+esc(t.kind)+'<small>'+esc(t.text)+'</small></span><small>'+esc(t.owner||'Unassigned')+' · '+esc(t.sentiment||'Unrated')+'</small>'+icon('chevron-right'),'entryDetails('+p.inbox.indexOf(t)+')','entry')).join('')+(list.length?'':empty('No matching items.')))}
-function newEntry(listen){modal(listen?'Add a mention':'Add conversation',field('Author','author')+duo(named('Channel','channel',channels),named('Type','kind',listen?['Mention']:kinds.slice(0,2)))+field('Message','text','','area')+named('Sentiment','sentiment',sentiments,'Unrated'),d=>{queueFilter='Open';inboxSearch=inChannel=tone='';return act('inbox',{entries:[d]})},'Save')}
+let head='<div class="row wrap">'+btn(icon('plus')+(listen?' Add mention':' Add conversation'),'newEntry('+listen+')','primary')+btn('Import CSV','csvImport(true)')+btn('Export','exportInbox('+listen+')')+(manage()&&db.inboxHook&&!p.demo?btn('Sync now','syncInbox()','primary'):'')+'</div><p>'+(db.inboxHook&&!p.demo?'Connector configured. '+(p.synced?'Last sync '+esc(new Date(p.synced).toLocaleString()):'Sync to fetch new items.'):'Organize incoming messages across Grievances, Discussion, and Approvals.')+'</p>'
+return head+card(listen?'Brand and competitor mentions':'Inbox · Grievances, Discussion & Approvals',catTabs+'<div class="row wrap filters"><input id="searchInbox" placeholder="Search author, keyword or owner" value="'+esc(inboxSearch)+'" oninput="inboxSearch=this.value;render();document.getElementById(&quot;searchInbox&quot;).focus({preventScroll:true})">'+slimSelect(channels,inChannel,'All channels','inChannel')+slimSelect(sentiments,tone,'All sentiment','tone')+'</div>'+tabs+list.map(t=>{let cat=resolveCategory(t);return btn(network(t.channel)+'<span class="grow"><b>'+esc(t.author)+'</b> · '+esc(t.kind)+(listen?'':' '+categoryPill(cat))+'<small>'+esc(t.text)+'</small></span><small>'+esc(t.owner||'Unassigned')+' · '+esc(t.sentiment||'Unrated')+'</small>'+icon('chevron-right'),'entryDetails('+p.inbox.indexOf(t)+')','entry')}).join('')+(list.length?'':empty('No matching items in this category.')))}
+function newEntry(listen){modal(listen?'Add a mention':'Add conversation',field('Author','author')+duo(named('Channel','channel',channels),named('Type','kind',listen?['Mention']:kinds.slice(0,2)))+(listen?'':named('Category','category',inboxCategories,inboxCategory==='All'?'Discussion':inboxCategory))+field('Message','text','','area')+named('Sentiment','sentiment',sentiments,'Unrated'),d=>{queueFilter='Open';inboxSearch=inChannel=tone='';return act('inbox',{entries:[d]})},'Save')}
 function entryDetails(i){
-let t=p.inbox[i]
-modal(t.kind+' · '+t.channel,'<b>'+esc(t.author)+'</b><p>'+esc(t.text)+'</p>'+duo(owners(t),named('Status','status',['Open','Later','Done'],t.status))+named('Sentiment','sentiment',sentiments,t.sentiment||'Unrated')+(t.attempt?'<p>'+esc(t.reply)+'</p><small>'+(t.delivered?'Delivered':'Delivery unconfirmed. Verify on the platform.')+'</small>':optional(t.kind==='Mention'?'Internal response notes':'Draft reply','reply',t.reply,'area')+(db.ai?btn('Draft a response','autoReply('+i+')','link'):'')+(t.reply&&db.inboxHook&&manage()&&t.remoteId&&t.kind!=='Mention'&&!p.demo?btn('Send saved reply','syncInbox('+i+')'):'')+'<small>Saving keeps this response in Start Smart.</small>'),d=>act('triage',{...d,reply:t.attempt?t.reply:d.reply},t.id))}
+let t=p.inbox[i],cat=resolveCategory(t)
+modal(t.kind+' · '+t.channel,'<div class="row wrap" style="margin-bottom:8px"><b>'+esc(t.author)+'</b>'+(t.kind==='Mention'?'':categoryPill(cat))+'</div><p>'+esc(t.text)+'</p>'+duo(owners(t),named('Status','status',['Open','Later','Done'],t.status))+duo(named('Category','category',inboxCategories,cat),named('Sentiment','sentiment',sentiments,t.sentiment||'Unrated'))+(t.attempt?'<p>'+esc(t.reply)+'</p><small>'+(t.delivered?'Delivered':'Delivery unconfirmed. Verify on the platform.')+'</small>':optional(t.kind==='Mention'?'Internal response notes':'Draft reply','reply',t.reply,'area')+(db.ai?btn('Draft a response','autoReply('+i+')','link'):'')+(t.reply&&db.inboxHook&&manage()&&t.remoteId&&t.kind!=='Mention'&&!p.demo?btn('Send saved reply','syncInbox('+i+')'):'')+'<small>Saving keeps this response in Start Smart.</small>'),d=>act('triage',{...d,reply:t.attempt?t.reply:d.reply},t.id))}
 async function autoReply(i){let f=dlg.querySelector('form');$('#notice').textContent='Drafting…'
 let r=await api('draft',{count:1,name:p.name,product:p.value,task:'Draft a reply for manual review. Do not promise outcomes.',message:p.inbox[i].text});if(f.isConnected){f.elements.reply.value=r.posts[0].copy;$('#notice').textContent='Review the draft before saving.'}}
 async function syncInbox(i){
@@ -942,8 +1089,8 @@ let data=await api('inbox-sync',{client,id:t?.id})
 if(client!==p.id)return
 db=data;p=db.products.find(x=>x.id===client);go(page)}
 function exportInbox(listen){
-let keys=['author','channel','kind','text','sentiment','remoteId','status','owner','reply']
-csvFile(listen?'mentions':'inbox',keys,(p.inbox||[]).filter(t=>(t.kind==='Mention')===listen).map(t=>keys.map(k=>t[k])))}
+let keys=['author','channel','kind','category','text','sentiment','remoteId','status','owner','reply']
+csvFile(listen?'mentions':'inbox',keys,(p.inbox||[]).filter(t=>(t.kind==='Mention')===listen).map(t=>keys.map(k=>k==='category'?resolveCategory(t):t[k])))}
 function shareLink(i){
 modal('Guest review','<p>Anyone with the link can read this version and leave a comment for seven days. A guest cannot approve or view other posts. Creating a link replaces the previous one.</p><p>Only people who can reach this server can open the link.</p>'+btn('Revoke existing link','issueLink('+i+',true)'),()=>issueLink(i,false),'Create review link')}
 async function issueLink(i,revoke){
@@ -959,7 +1106,6 @@ $('#share').innerHTML='<h1>'+esc(r.post.title)+'</h1><p>'+esc(r.post.date+' '+r.
 refresh()
 $('form').onsubmit=async e=>{e.preventDefault();let f=e.target;f.querySelector('button').disabled=true;try{await api('shared-review',{token,...Object.fromEntries(new FormData(f))});f.reset();$('#notice').textContent='Your comment was added to the client discussion.'}catch(err){$('#notice').textContent=err.message}finally{f.querySelector('button').disabled=false}}
 }catch(e){$('#share').textContent=e.message}}
-
 
 function galleryPicker(x){
 return '<details class="moremedia"><summary>Additional images and videos</summary><p>Choose up to nine additional assets. The primary asset appears first.</p><div class="multi">'+(p.assets.map(a=>'<label><input type="checkbox" value="'+esc(a.id)+'" '+(x.gallery?.includes(a.id)?'checked':'')+'>'+esc(a.name)+'</label>').join('')||empty('Add files to the creative library first.'))+'</div></details>'}
@@ -1104,7 +1250,7 @@ window.addEventListener('popstate',({state})=>{
 if(!db?.user||!state?.startSmart)return
 activeEntry=''
 const target=state.page
-if(!pages[target]||(guest()&&![12,3,2,9].includes(target))||(!p&&![0,5,6].includes(target)))return go(guest()?12:0)
+if(!pages[target]||(guest()&&![0,12,3,2,9].includes(target))||(creator()&&![0,2,7,10,3,12,13].includes(target))||(!p&&![0,5,6].includes(target)))return go(0)
 // Client changes stay in effect when navigating through previous pages.
 const sameClient=state.client===p?.id
 if(target===2){
