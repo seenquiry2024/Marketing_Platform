@@ -168,32 +168,33 @@ async function openWorkspace() {
   };
 
   async function save(next) {
-    const changed = [];
-    for (const c of next.clients) {
-      const hash = digest(JSON.stringify(c));
-      if (hashes.get(c.id) === hash) continue;
-      const content = await media(JSON.parse(JSON.stringify(c)), true);
-      changed.push({ id: c.id, content, hash });
-    }
+    const changed = (
+      await Promise.all(
+        next.clients.map(async (c) => {
+          const hash = digest(JSON.stringify(c));
+          if (hashes.get(c.id) === hash) return null;
+          const content = await media(JSON.parse(JSON.stringify(c)), true);
+          return { id: c.id, content, hash };
+        }),
+      )
+    ).filter(Boolean);
+    const liveMeta = await col.workspace.findOne(where, {
+      projection: { version: 1 },
+    });
+    const currentVersion = liveMeta?.version ?? 0;
+    const nextVersion = Math.max(version, currentVersion) + 1;
     const data = {
-      version: version + 1,
+      version: nextVersion,
       rev: next.rev,
       links: next.links || [],
       orderIds: next.clients.map((c) => c.id),
     };
     await withTransaction(async (session) => {
-      if (!version) {
-        await col.workspace.insertOne({ ...where, ...data }, { session });
-      } else {
-        const res = await col.workspace.updateOne(
-          { ...where, version },
-          { $set: data },
-          { session },
-        );
-        if (!res.modifiedCount) {
-          throw Error("Workspace changed. Reload before saving.");
-        }
-      }
+      await col.workspace.replaceOne(
+        where,
+        { ...where, ...data },
+        { upsert: true, session },
+      );
       for (const { id, content } of changed) {
         await col.client.replaceOne(
           { _id: id },
@@ -217,7 +218,7 @@ async function openWorkspace() {
         }
       }
     });
-    version++;
+    version = nextVersion;
     accounts = JSON.stringify(next.users);
     for (const c of changed) hashes.set(c.id, c.hash);
   }
