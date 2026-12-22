@@ -2,7 +2,7 @@
   "name": "start-smart",
   "private": true,
   "engines": {
-    "node": ">=20.0.0"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "node local.cjs --dev",
