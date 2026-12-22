@@ -18,11 +18,33 @@ services:
         generateValue: true
       - key: ADMIN_PASSWORD
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
       - key: META_PAGE_ACCESS_TOKEN
         sync: false
       - key: META_IG_USER_ID
         sync: false
       - key: META_FB_PAGE_ID
+        sync: false
+      - key: LINKEDIN_ACCESS_TOKEN
+        sync: false
+      - key: LINKEDIN_AUTHOR_URN
+        sync: false
+      - key: X_API_KEY
+        sync: false
+      - key: X_API_SECRET
+        sync: false
+      - key: X_ACCESS_TOKEN
+        sync: false
+      - key: X_ACCESS_SECRET
+        sync: false
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_RECIPIENT_NUMBERS
         sync: false
       - key: REDIS_URL
         fromService:

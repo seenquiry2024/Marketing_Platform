@@ -26,7 +26,7 @@ let c=filter>=0?filter:0,base=planChannel||p.campaigns[c].channel
 scratch={base,active:base,shared:true,variants:{},targets:[base],form:null}
 let slots=(p.slots||'').split(',').map(s=>s.trim()).filter(Boolean)
 let body='<div class="destinations">'+channels.map((v,i)=>btn(network(v)+esc(v),'targetChannel('+i+')','destination')).join('')+'</div><div class="split-edit"><div><div id="variants"></div>'+((p.templates||[]).length?'<label>Template<select onchange="loadTemplate(this.value)"><option value="">Start from scratch</option>'+opts(p.templates.map(v=>v.name),-1)+'</select></label>':'')+
-duo(field('Post title','title'),assign({c}))+duo(named('Format','format',formats),owners({}))+field('Caption','copy','','area')+(db.ai?btn('Suggest caption and tags','suggestVariant()','link'):'')+optional('Hashtags','tags')+duo(choice('Primary media','asset',p.assets),optional('Media description','alt'))+'<label>Upload to library<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onchange="uploadInPlace(this)"></label>'+galleryPicker({})+optional('First comment','first')+optional('Labels, separated by commas','label')+duo(field('Planned date','date',start,'date'),field('Time','time',slots[0]||'10:00','time'))+(slots.length?'<div class="row wrap">'+slots.map((v,i)=>btn(esc(v),'scratch.form.elements.time.value=this.innerText')).join('')+'</div>':'')+duo(named('Repeat as drafts','cadence',['Once','Daily','Weekly','Monthly']),field('Total occurrences','count',1,'number'))+optional('Approval deadline','deadline','','date')+optional('Canva or design URL','link','','url')+optional('Creative direction','direction')+'<div id="destAccounts"></div></div><div class="livePreview"><div class="between"><h3>Preview</h3><small id="length"></small></div><div id="live"></div></div></div>'
+duo(field('Post title','title'),assign({c}))+duo(named('Format','format',formats),owners({}))+field('Caption','copy','','area')+(server?aiCaptionBar('suggestVariant()')+'<div id="aiSuggestions"></div>':'')+optional('Hashtags','tags')+duo(choice('Primary media','asset',p.assets),optional('Media description','alt'))+'<label>Upload to library<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onchange="uploadInPlace(this)"></label>'+galleryPicker({})+optional('First comment','first')+optional('Labels, separated by commas','label')+duo(field('Planned date','date',start,'date'),field('Time','time',slots[0]||'10:00','time'))+(slots.length?'<div class="row wrap">'+slots.map((v,i)=>btn(esc(v),'scratch.form.elements.time.value=this.innerText')).join('')+'</div>':'')+duo(named('Repeat as drafts','cadence',['Once','Daily','Weekly','Monthly']),field('Total occurrences','count',1,'number'))+optional('Approval deadline','deadline','','date')+optional('Canva or design URL','link','','url')+optional('Creative direction','direction')+'<div id="destAccounts"></div></div><div class="livePreview"><div class="between"><h3>Preview</h3><small id="length"></small></div><div id="live"></div></div></div>'
 modal('Create post',body,async d=>{
 remember()
 let variants=scratch.targets.map(v=>({...d,...scratch.variants[scratch.shared?scratch.base:v],channel:v,account:d['ac'+channels.indexOf(v)]||''}))
@@ -74,10 +74,17 @@ $('#live').innerHTML=mock({...d,channel:s.active,gallery:getExtra()})
 $('#length').textContent=Array.from([d.copy,d.tags].filter(Boolean).join(' ')).length+' characters'
 refresh()}
 function loadTemplate(i){if(i==='')return;let t=p.templates[i];for(let k of [...contentKeys,'label'])scratch.form.elements[k].value=t[k]||'';preview()}
-async function suggestVariant(){let s=scratch,form=s.form,d=Object.fromEntries(new FormData(form)),channel=s.active
-$('#length').textContent='Drafting…'
-let r=await api('draft',{count:1,name:p.name,brand:p.brand,audience:p.audience,product:p.value,channel,title:d.title,caption:d.copy,format:d.format})
-if(form.isConnected&&s.active===channel){form.elements.copy.value=r.posts[0].copy;form.elements.tags.value=r.posts[0].tags||'';preview()}}
+async function suggestVariant(){let s=scratch,form=s.form,d=Object.fromEntries(new FormData(form)),channel=s.active,camp=p.campaigns[d.c]
+let captionSource=dlg.querySelector('#aiCaptionSource')?.value||'both'
+let host=$('#aiSuggestions')
+if(host)host.innerHTML='<div class="ai-panel"><small>Generating captions ('+(captionSource==='website'?'from website':captionSource==='post'?'based on post':'from post + website')+')…</small></div>'
+$('#length').textContent='Generating AI captions…'
+try{
+let r=await api('draft',{count:1,client:p.id,asset:d.asset||'',captionSource,name:p.name,brand:p.brand,audience:p.audience,product:p.value,website:p.website||p.brandKit?.website||'',campaignBrief:camp?.brief||'',channel,title:d.title,caption:d.copy,direction:d.direction,alt:d.alt,format:d.format})
+if(form.isConnected&&s.active===channel){
+renderAiPanel(r,true)
+if(r.options?.[0]){form.elements.copy.value=r.options[0].copy;form.elements.tags.value=r.options[0].tags||'';preview()}}
+}catch(e){if(host)host.innerHTML='<div class="ai-panel" style="color:#c62828">'+esc(e.message||'Could not generate captions.')+'</div>';warn(e);preview()}}
 function parseCSV(str){
 let rows=[],row=[],cell='',quoted=false
 for(let i=0;i<str.length;i++){

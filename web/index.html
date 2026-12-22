@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Start Smart • Marketing command center</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        var t = localStorage.getItem("smartTheme");
+        if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+      })();
+    </script>
     <link rel="stylesheet" href="/workspace.css" />
   </head>
   <body>

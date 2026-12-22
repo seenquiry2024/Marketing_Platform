@@ -4,7 +4,7 @@ const drafts=new Map(),quotes=new Map()
 const keyFor=()=>[db.user.id||'device',p.id,topic].join(':')
 const deliverables=()=>p.progress||p.posts
 const messages=()=>p.messages||[]
-const readable=['In production','In review','Approved','Scheduled','Published','Client approval','Revisions','Delivery issue','Publishing']
+const readable=['In production','In review','Approved','Scheduled','Published','Client approval','Revisions','Delivery issue','Publishing','Founder approval']
 const status=x=>'<span class="status stage'+x.state+'">'+esc(guest()?readable[x.state]:states[x.state])+'</span>'
 const initials=name=>name.split(/\s+/).map(t=>t[0]).slice(0,2).join('').toUpperCase()
 const fmtDur=s=>{let n=Math.max(0,Math.round(Number(s)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
@@ -114,7 +114,10 @@ let all=deliverables().filter(t=>scope<0||t.c===scope),live=all.filter(t=>t.stat
 let sets={'All':all,'Approval':all.filter(t=>t.state===5),'In progress':all.filter(t=>![4,5].includes(t.state)),'Published':all.filter(t=>t.state===4)}
 let sorted=sets[group].slice().sort((a,b)=>(a.state===4)-(b.state===4)||(a.state===4?-1:1)*a.date.localeCompare(b.date))
 return {all,live,sets,sorted}}
-function portal(){let {all,live,sets,sorted}=filteredItems();return '<div class="portal"><section class="progress"><div class="between wrap"><h2>Deliverables</h2><select aria-label="Select campaign" onchange="scope=+this.value;group=&quot;All&quot;;render()"><option value="-1">All campaigns</option>'+opts(p.campaigns.map(t=>t.name),scope)+'</select></div><div class="between"><span>'+live+' of '+all.length+' published</span><b>'+(all.length?Math.round(live/all.length*100)+'%':'')+'</b></div><progress max="'+(all.length||1)+'" value="'+live+'"></progress><div class="tabs">'+Object.keys(sets).map((s,i)=>btn(s+' '+sets[s].length,'group=&quot;'+s+'&quot;;render()',group===s?'selected':'')).join('')+'</div><div id="items">'+listItems(sorted)+'</div></section>'+chat()+'</div>'}
+function portal(){
+let {all,live,sets,sorted}=filteredItems()
+let handles=(p.accounts||[]).length?'<section class="card portal-handles"><div class="between wrap" style="margin-bottom:10px"><b>'+esc(p.name)+' · Social handles</b>'+(manage()?btn(icon('plus')+' Connect handle','connectAccount()','link'):'')+'</div><div class="handle-ribbon">'+p.accounts.map(a=>manage()?btn(network(a.channel)+'<span>'+esc(a.channel)+' · '+esc(a.name)+'</span>'+(a.connected?'<span class="pill">Live</span>':''),'directPublishModal(&quot;'+a.id+'&quot;)','handle-chip'):'<span class="pill '+(a.connected?'':'gray')+'">'+network(a.channel)+' '+esc(a.channel+' · '+a.name)+'</span>').join('')+'</div></section>':''
+return handles+'<div class="portal"><section class="progress"><div class="between wrap"><h2>Deliverables</h2><select aria-label="Select campaign" onchange="scope=+this.value;group=&quot;All&quot;;render()"><option value="-1">All campaigns</option>'+opts(p.campaigns.map(t=>t.name),scope)+'</select></div><div class="between"><span>'+live+' of '+all.length+' published</span><b>'+(all.length?Math.round(live/all.length*100)+'%':'')+'</b></div><progress max="'+(all.length||1)+'" value="'+live+'"></progress><div class="tabs">'+Object.keys(sets).map((s,i)=>btn(s+' '+sets[s].length,'group=&quot;'+s+'&quot;;render()',group===s?'selected':'')).join('')+'</div><div id="items">'+listItems(sorted)+'</div></section>'+chat()+'</div>'}
 function scrollFeed(){let f=$('#feed');if(f)f.scrollTop=f.scrollHeight}
 function updateChat(){
 badge()

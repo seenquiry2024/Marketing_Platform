@@ -48,6 +48,50 @@ const cookie = {
 
 const claims = { issuer: "start-smart", audience: origin.origin };
 
+// In-memory sliding-window rate limiter (OWASP A07 / MITRE ATT&CK T1110 / MITRE ATLAS AML.T0029)
+const rateBuckets = new Map();
+function checkRateLimit(key, maxReqs, windowMs) {
+  const now = Date.now();
+  const list = (rateBuckets.get(key) || []).filter((t) => now - t < windowMs);
+  if (list.length >= maxReqs) return false;
+  list.push(now);
+  rateBuckets.set(key, list);
+  if (rateBuckets.size > 5000) {
+    for (const [k, v] of rateBuckets) {
+      if (!v.length || now - v[v.length - 1] > 300000) rateBuckets.delete(k);
+    }
+  }
+  return true;
+}
+
+function setSecurityHeaders(res, isLocal) {
+  res.set({
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Permissions-Policy":
+      "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)",
+    "Content-Security-Policy":
+      "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    ...(!isLocal
+      ? { "Strict-Transport-Security": "max-age=31536000; includeSubDomains" }
+      : {}),
+  });
+}
+
+async function auditEvent(action, details = {}) {
+  try {
+    const db = await connect();
+    await db.collection("AuditLog").insertOne({
+      action,
+      at: new Date(),
+      ...details,
+    });
+  } catch {}
+}
+
 async function identity(req, res) {
   const col = await collections();
   const token = req.headers.cookie?.match(/(?:^|;\s*)smart=([^;]+)/)?.[1];
@@ -75,8 +119,17 @@ async function identity(req, res) {
     async logout() {
       if (current) {
         await col.session.deleteMany({ _id: current._id });
+        await auditEvent("logout", { userId: current.userId });
       }
       res.clearCookie("smart", cookie);
+    },
+    async revokeUser(userId) {
+      if (userId) {
+        await col.session.deleteMany({ userId });
+      }
+    },
+    async audit(action, details = {}) {
+      await auditEvent(action, { userId: current?.userId || null, ...details });
     },
     async issue(userId) {
       const id = randomUUID();
@@ -86,6 +139,7 @@ async function identity(req, res) {
         userId,
         expires: new Date(Date.now() + maxAge),
       });
+      await auditEvent("login", { userId });
       const signed = jwt.sign({ sub: userId, jti: id }, env.JWT_SECRET, {
         ...claims,
         algorithm: "HS256",
@@ -97,11 +151,32 @@ async function identity(req, res) {
 }
 
 async function dispatch(route, req, res) {
-  res.set({
-    "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff",
-    "X-Frame-Options": "DENY",
-  });
+  setSecurityHeaders(res, local);
+  const ip =
+    req.headers["x-forwarded-for"]?.toString().split(",")[0].trim() ||
+    req.socket?.remoteAddress ||
+    "unknown";
+  const isAuthRoute = ["login", "reset-password", "quick-login", "setup"].includes(
+    route,
+  );
+  const isAiOrMailRoute = [
+    "draft",
+    "content-ideas",
+    "brand-kit-analyze",
+    "mom-generate",
+    "report-send",
+    "mom-send",
+  ].includes(route);
+  if (isAuthRoute && !checkRateLimit(`auth:${ip}:${route}`, 20, 60000)) {
+    return res
+      .status(429)
+      .json({ error: "Too many authentication attempts. Try again in a minute." });
+  }
+  if (isAiOrMailRoute && !checkRateLimit(`ai:${ip}:${route}`, 30, 60000)) {
+    return res
+      .status(429)
+      .json({ error: "Rate limit exceeded. Please wait a moment and retry." });
+  }
   try {
     const col = await collections();
     const auth = await identity(req, res);
@@ -119,6 +194,7 @@ async function dispatch(route, req, res) {
         "login",
         "setup",
         "quick-login",
+        "reset-password",
       ].includes(route)
     ) {
       return res.status(401).json({ error: "Sign in again" });
@@ -206,6 +282,10 @@ async function start() {
   await connect();
   const app = express();
   app.disable("x-powered-by");
+  app.use((_req, res, next) => {
+    setSecurityHeaders(res, local);
+    next();
+  });
   app.use(express.json({ limit: "14mb" }));
 
   app.get("/health", async (_req, res) => {
@@ -222,13 +302,20 @@ async function start() {
   app.get("/media/:id", async (req, res) => {
     const { id } = req.params;
     const { exp, sig } = req.query;
+    res.set({
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+      "Cross-Origin-Resource-Policy": "cross-origin",
+    });
     if (!verifyMediaSignature(id, exp, sig)) {
       return res.status(403).json({ error: "Invalid or expired media link" });
     }
     try {
       const raw = await get(id);
       const text = raw.toString("utf8");
-      const match = text.match(/^data:([^;]+);base64,([\s\S]+)$/);
+      const match = text.match(
+        /^data:((?:image\/(?:jpeg|png|webp|gif)|video\/(?:mp4|webm)|audio\/(?:webm|ogg|mp4|mpeg|wav)));base64,([\s\S]+)$/i,
+      );
       if (match) {
         return res
           .type(match[1])

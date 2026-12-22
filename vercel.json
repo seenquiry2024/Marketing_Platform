@@ -7,7 +7,10 @@
       "source": "/(.*)",
       "headers": [
         { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "same-origin" }
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "same-origin" },
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+        { "key": "Permissions-Policy", "value": "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)" }
       ]
     }
   ],
@@ -17,15 +20,30 @@
     { "source": "/draft", "destination": "https://start-smart-api.onrender.com/draft" },
     { "source": "/login", "destination": "https://start-smart-api.onrender.com/login" },
     { "source": "/quick-login", "destination": "https://start-smart-api.onrender.com/quick-login" },
+    { "source": "/reset-password", "destination": "https://start-smart-api.onrender.com/reset-password" },
     { "source": "/logout", "destination": "https://start-smart-api.onrender.com/logout" },
     { "source": "/user", "destination": "https://start-smart-api.onrender.com/user" },
     { "source": "/setup", "destination": "https://start-smart-api.onrender.com/setup" },
     { "source": "/remove", "destination": "https://start-smart-api.onrender.com/remove" },
     { "source": "/conversation", "destination": "https://start-smart-api.onrender.com/conversation" },
     { "source": "/report", "destination": "https://start-smart-api.onrender.com/report" },
+    { "source": "/report-send", "destination": "https://start-smart-api.onrender.com/report-send" },
     { "source": "/caption-room", "destination": "https://start-smart-api.onrender.com/caption-room" },
     { "source": "/review-link", "destination": "https://start-smart-api.onrender.com/review-link" },
     { "source": "/shared-review", "destination": "https://start-smart-api.onrender.com/shared-review" },
-    { "source": "/inbox-sync", "destination": "https://start-smart-api.onrender.com/inbox-sync" }
+    { "source": "/inbox-sync", "destination": "https://start-smart-api.onrender.com/inbox-sync" },
+    { "source": "/publish-now", "destination": "https://start-smart-api.onrender.com/publish-now" },
+    { "source": "/account-connect", "destination": "https://start-smart-api.onrender.com/account-connect" },
+    { "source": "/mom-generate", "destination": "https://start-smart-api.onrender.com/mom-generate" },
+    { "source": "/mom-send", "destination": "https://start-smart-api.onrender.com/mom-send" },
+    { "source": "/content-ideas", "destination": "https://start-smart-api.onrender.com/content-ideas" },
+    { "source": "/content-ideas-clear", "destination": "https://start-smart-api.onrender.com/content-ideas-clear" },
+    { "source": "/content-ideas-save", "destination": "https://start-smart-api.onrender.com/content-ideas-save" },
+    { "source": "/content-ideas-load", "destination": "https://start-smart-api.onrender.com/content-ideas-load" },
+    { "source": "/content-ideas-delete-saved", "destination": "https://start-smart-api.onrender.com/content-ideas-delete-saved" },
+    { "source": "/brand-kit-analyze", "destination": "https://start-smart-api.onrender.com/brand-kit-analyze" },
+    { "source": "/brand-kit-apply", "destination": "https://start-smart-api.onrender.com/brand-kit-apply" },
+    { "source": "/dpdp-export", "destination": "https://start-smart-api.onrender.com/dpdp-export" },
+    { "source": "/dpdp-erase", "destination": "https://start-smart-api.onrender.com/dpdp-erase" }
   ]
 }

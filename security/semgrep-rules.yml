@@ -1,0 +1,32 @@
+rules:
+  - id: startsmart-no-hardcoded-secrets
+    languages: [javascript]
+    severity: ERROR
+    message: "OWASP A02 / MITRE ATT&CK T1552: Potential hardcoded API key or secret detected."
+    pattern-regex: "(AIza[0-9A-Za-z_-]{35}|AQ\\.[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z]{20,}|OV_8Q~[0-9A-Za-z._~-]{20,})"
+
+  - id: startsmart-no-eval
+    languages: [javascript]
+    severity: ERROR
+    message: "OWASP A03 / MITRE ATT&CK T1059: Avoid eval() or new Function()."
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+
+  - id: startsmart-no-child-process-shell
+    languages: [javascript]
+    severity: ERROR
+    message: "OWASP A03 / MITRE ATT&CK T1059: Avoid shell: true in child_process calls."
+    pattern: spawn($CMD, $ARGS, { ..., shell: true, ... })
+
+  - id: startsmart-no-sensitive-console-log
+    languages: [javascript]
+    severity: WARNING
+    message: "DPDP Act Sec. 8 / OWASP A09: Do not log secrets, tokens, or passwords."
+    pattern-regex: "console\\.(log|info|warn|error)\\([^)]*(password|apiToken|apiSecret|JWT_SECRET|AZURE_CLIENT_SECRET|GEMINI_API_KEY)[^)]*\\)"
+
+  - id: startsmart-no-blind-redirect-fetch
+    languages: [javascript]
+    severity: WARNING
+    message: "OWASP A10 / MITRE ATT&CK T1190: Avoid redirect: 'follow' on user-supplied URLs (SSRF risk)."
+    pattern: fetch($URL, { ..., redirect: "follow", ... })

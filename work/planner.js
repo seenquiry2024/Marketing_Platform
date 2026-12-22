@@ -1,7 +1,7 @@
 let selected=new Set(),planChannel='',stageFilter='',tagFilter='',query='',hideWeekends=false,firstSunday=false,compact=false,focusPost='',showFilters=false
 mode='Feed'
 const planModes=['Feed','Month','Week','List','Grid']
-const flows=['Two stages','Manager only','Client only','Optional','None']
+const flows=['Three stages','Two stages','Manager only','Client only','Optional','None']
 function network(n){
 let i=channels.indexOf(n),src=marks[i]
 return '<span class="network '+(src?'brandLogo':'documentIcon')+'" title="'+esc(n)+'">'+(src?'<img draggable="false" alt="" src="'+src+'">':icon(({Email:'mail',Blog:'file-pen-line',Universal:'files'})[n]||'file'))+'</span>'}
@@ -77,7 +77,7 @@ let actions=guest()?['Client approval','Request changes']:['Submit','Approve int
 if(!server)actions.push('Client approval')
 modal('Update '+selected.size+' posts',named('Action','action',actions)+optional('Comment or revision request','note')+optional('Move by days','days','1')+optional('Labels','label')+'<p>Posts must be eligible for the same action. Moving an automatic post pauses delivery.</p>',async d=>{
 let command={'Duplicate':'duplicate','Move dates':'shift','Set labels':'relabel'}[d.action]||'transition'
-let next={'Submit':p.workflow==='Client only'?5:1,'Approve internally':!p.workflow||p.workflow==='Two stages'?5:2,'Request changes':6,'Schedule manually':3,'Client approval':2}[d.action]
+let next={'Submit':p.workflow==='Client only'?5:1,'Approve internally':p.workflow==='Three stages'?9:!p.workflow||p.workflow==='Two stages'?5:2,'Founder approve':5,'Request changes':6,'Schedule manually':3,'Client approval':2}[d.action]
 let list=visiblePlan().filter(t=>selected.has(t.id))
 if(d.action==='Client approval')check((guest()||!server)&&list.every(t=>t.state===5),'Choose posts awaiting client review.')
 if(d.action==='Approve internally')check(manage()&&list.every(t=>t.state===1),'Choose posts awaiting internal review.')
@@ -86,5 +86,5 @@ await act('batch',{...d,action:command,next,ids:list.map(t=>t.id)});selected.cle
 },'Apply to selection')}
 function duplicatePost(i){let t=p.posts[i];modal('Duplicate as draft',field('New date','date',day(1),'date'),d=>act('duplicate',d,t.id),'Create draft')}
 function flowPanel(){return card('Approval workflow','<p>'+esc(p.workflow||'Two stages')+' · '+esc(p.slots||'No saved times')+'</p>',btn('Configure','editFlow()'))}
-function editFlow(){modal('Approval workflow',named('Approval steps','workflow',flows,p.workflow||flows[0])+'<p>Two stages requires manager review and client sign-off. Optional and None let managers schedule drafts directly. Existing review requests stay in their current stage.</p>'+optional('Publishing times, e.g. 09:00, 14:30','slots',p.slots),d=>act('preferences',d))}
+function editFlow(){modal('Approval workflow',named('Approval steps','workflow',flows,p.workflow||'Two stages')+'<p>Three stages blocks each handoff sequentially: Manager (Level 1) → Founder (Level 2) → Client (Level 3). Two stages requires manager review and client sign-off.</p>'+optional('Publishing times, e.g. 09:00, 14:30','slots',p.slots),d=>act('preferences',d))}
 

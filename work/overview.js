@@ -1,38 +1,50 @@
+let founderQuery=''
 function founderDashboard(){
 let clients=db.products
+let filtered=clients.filter(v=>!founderQuery||[v.name,v.audience,v.value,v.contact].join(' ').toLowerCase().includes(founderQuery.toLowerCase()))
 let totalCampaigns=clients.reduce((n,v)=>n+v.campaigns.length,0)
 let totalLeads=clients.reduce((n,v)=>n+v.leads.length,0)
 let totalWon=clients.reduce((n,v)=>n+v.leads.filter(l=>l.stage===4).length,0)
-let totalReview=clients.reduce((n,v)=>n+v.posts.filter(t=>[1,5].includes(t.state)).length,0)
+let totalReview=clients.reduce((n,v)=>n+v.posts.filter(t=>[1,9,5].includes(t.state)).length,0)
 let totalTasks=clients.reduce((n,v)=>n+v.tasks.filter(t=>!t.done).length,0)
 let totalReach=clients.reduce((n,v)=>n+stats(v,'0000','9999').Reach,0)
-let banner='<section class="card role-banner founder"><div class="between wrap"><div><span class="role-tag">Founder · Start Smart</span><h2>Executive command center</h2><p>Company-wide visibility across all '+clients.length+' client workspaces, revenue pipeline, approvals, and team delivery.</p></div><div class="row wrap">'+btn(icon('plus')+' New client','product()','primary')+btn(icon('building-2')+' Agency overview','go(11)')+btn(icon('settings')+' Manage logins','go(6)')+'</div></div></section>'
-let kpis='<section class="card"><div class="numbers exec-grid"><div><span>Active clients</span><b>'+clients.length+'</b></div><div><span>Active campaigns</span><b>'+totalCampaigns+'</b></div><div><span>Pipeline leads</span><b>'+totalLeads+'</b></div><div><span>Deals won</span><b>'+totalWon+'</b></div><div><span>Awaiting sign-off</span><b>'+totalReview+'</b></div><div><span>Open team tasks</span><b>'+totalTasks+'</b></div><div><span>Total reach</span><b>'+totalReach.toLocaleString()+'</b></div></div></section>'
-let portfolio=card('Client portfolio health',table(['Client','Campaigns','In review','Scheduled','Published','Leads',''],clients.map((v,i)=>{let m=stats(v,'0000','9999');return [btn(esc(v.name)+(v.demo?' · Sample':''),'pick('+i+')','link'),v.campaigns.length,v.posts.filter(t=>[1,5].includes(t.state)).length,v.posts.filter(t=>t.state===3).length,m.Published,v.leads.length,v===p?'<span class="pill">Active</span>':btn('Open','pick('+i+')')]})),view(5,'Manage clients'))
+let banner='<section class="card role-banner founder"><div class="between wrap"><div><span class="role-tag">Founder · Start Smart</span><h2>Executive command center</h2><p>Consolidated visibility across all '+clients.length+' client projects, revenue pipeline, 3-level approvals, and team delivery.</p></div><div class="row wrap">'+btn(icon('plus')+' Assign task','task(-1)','primary')+btn(icon('list-checks')+' Today’s tasks','openDailyTasksPopup()')+btn(icon('plus')+' New client','product()')+btn(icon('mic')+' Meeting minutes','go(10)')+btn(icon('settings')+' Manage logins','go(6)')+'</div></div></section>'
+let kpis='<section class="card"><div class="numbers exec-grid"><div><span>Active projects</span><b>'+clients.length+'</b></div><div><span>Active campaigns</span><b>'+totalCampaigns+'</b></div><div><span>Pipeline leads</span><b>'+totalLeads+'</b></div><div><span>Deals won</span><b>'+totalWon+'</b></div><div><span>Awaiting sign-off</span><b>'+totalReview+'</b></div><div><span>Open team tasks</span><b>'+totalTasks+'</b></div><div><span>Total reach</span><b>'+totalReach.toLocaleString()+'</b></div></div></section>'
+let searchBar='<div class="row wrap" style="margin-bottom:10px"><input id="founderSearch" placeholder="Search '+clients.length+' projects by client, niche, or contact…" value="'+esc(founderQuery)+'" oninput="founderQuery=this.value;render();document.getElementById(&quot;founderSearch&quot;).focus({preventScroll:true})"></div>'
+let portfolio=card('Client portfolio ('+filtered.length+' of '+clients.length+')',searchBar+table(['Client','Campaigns','In review','Scheduled','Published','Leads',''],filtered.map(v=>{let i=clients.indexOf(v),m=stats(v,'0000','9999');return [btn(esc(v.name)+(v.demo?' · Sample':''),'pick('+i+')','link'),v.campaigns.length,v.posts.filter(t=>[1,9,5].includes(t.state)).length,v.posts.filter(t=>t.state===3).length,m.Published,v.leads.length,v===p?'<span class="pill">Active</span>':btn('Open','pick('+i+')')]})),view(5,'Manage clients'))
 let attention=[]
 for(let i=0;i<clients.length;i++){
 let v=clients[i]
-for(let t of v.posts)if([1,5,7].includes(t.state))attention.push({client:v,idx:i,post:t})
+for(let t of v.posts)if([1,9,5,7].includes(t.state))attention.push({client:v,idx:i,post:t})
 }
 let radar=attention.slice(0,5).map(({client,idx,post})=>'<div class="upcoming"><div class="when"><small>'+date(post.date).split(' ')[0]+'</small><b>'+new Date(post.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(post.title)+'</b><small>'+esc(client.name)+' · '+esc(post.channel)+' · '+esc(post.format)+'</small>','pick('+idx+').then(()=>go(3))','name-link')+status(post)+'</div>').join('')
+let allTasks=allTasksAcrossClients()
+let todayPrioTasks=allTasks.filter(x=>!x.task.done&&(x.isToday||x.task.category==='priority'||x.prio.code==='P1'))
+let genericTasks=allTasks.filter(x=>!x.task.done&&x.task.category==='generic'&&!x.isToday&&x.prio.code!=='P1')
+let completedTasks=allTasks.filter(x=>x.task.done).sort((a,b)=>(b.task.completedAt||b.task.date||'').localeCompare(a.task.completedAt||a.task.date||''))
+let todayCard=card('Today’s & priority tasks ('+todayPrioTasks.length+')',prioLegend()+(todayPrioTasks.slice(0,8).map(x=>renderTaskItem(x,true,false)).join('')||empty('No urgent or today tasks open.')),'<div class="row wrap">'+btn(icon('plus')+' Assign task','task(-1)','primary')+btn('Open pop-up','openDailyTasksPopup()')+'</div>')
+let genericCard=card('Generic task list ('+genericTasks.length+')',(genericTasks.slice(0,8).map(x=>renderTaskItem(x,true,false)).join('')||empty('No generic tasks queued.')),view(10,'All tasks'))
+let completedCard=card('Completed tasks history ('+completedTasks.length+')',(completedTasks.slice(0,8).map(x=>renderTaskItem(x,true,false)).join('')||empty('No completed tasks yet.')),view(10,'Full history'))
 let clientOverview=p?standardOverview():''
-return banner+kpis+'<div class="worktop">'+portfolio+card('Approvals & delivery radar',radar||empty('All client deliverables are on track.'),view(3,'Review queue'))+'</div>'+clientOverview
+return banner+kpis+'<div class="worktop">'+todayCard+genericCard+'</div>'+completedCard+'<div class="worktop">'+portfolio+card('Approvals & delivery radar',radar||empty('All client deliverables are on track.'),view(3,'Review queue'))+'</div>'+clientOverview
 }
 
 function teamDashboard(){
 let drafts=p.posts.filter(t=>t.state===0)
 let revisions=p.posts.filter(t=>t.state===6)
 let inReview=p.posts.filter(t=>[1,5].includes(t.state))
-let openTasks=p.tasks.filter(t=>!t.done).sort((a,b)=>a.date.localeCompare(b.date))
-let banner='<section class="card role-banner team"><div class="between wrap"><div><span class="role-tag">Creative Team · Designers &amp; Editors</span><h2>Production &amp; creative workspace</h2><p>Focused queue for '+esc(p.name)+' — craft drafts, resolve revisions, upload creative assets, and track deadlines.</p></div><div class="row wrap">'+btn(icon('plus')+' New post','post()','primary')+btn(icon('upload')+' Upload creative','upload()')+btn(icon('list-checks')+' New task','task()')+'</div></div></section>'
+let allClientTasks=p.tasks.map((t,ti)=>({client:p,clientIdx:db.products.indexOf(p),task:t,taskIdx:ti,prio:prioMeta(t.priority),isToday:t.date<=day()}))
+let openTasks=allClientTasks.filter(x=>!x.task.done).sort((a,b)=>a.prio.rank-b.prio.rank||a.task.date.localeCompare(b.task.date))
+let doneTasks=allClientTasks.filter(x=>x.task.done).sort((a,b)=>(b.task.completedAt||b.task.date||'').localeCompare(a.task.completedAt||a.task.date||''))
+let banner='<section class="card role-banner team"><div class="between wrap"><div><span class="role-tag">Creative Team · Designers &amp; Editors</span><h2>Production &amp; creative workspace</h2><p>Focused queue for '+esc(p.name)+' — craft drafts, resolve revisions, upload creative assets, and track P1/P2/P3 deadlines.</p></div><div class="row wrap">'+btn(icon('list-checks')+' Today’s tasks ('+openTasks.length+')','openDailyTasksPopup()','primary')+btn(icon('plus')+' New post','post()')+btn(icon('upload')+' Upload creative','upload()')+btn(icon('plus')+' Assign task','task(-1)')+'</div></div></section>'
 let kpis='<section class="card"><div class="numbers exec-grid"><div><span>Revisions needed</span><b>'+revisions.length+'</b></div><div><span>Drafts in progress</span><b>'+drafts.length+'</b></div><div><span>In review</span><b>'+inReview.length+'</b></div><div><span>Open tasks</span><b>'+openTasks.length+'</b></div><div><span>Creative assets</span><b>'+p.assets.length+'</b></div></div></section>'
 let priority=[...revisions,...drafts].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6)
 let queueRows=priority.map(t=>'<div class="upcoming"><div class="when"><small>'+date(t.date).split(' ')[0]+'</small><b>'+new Date(t.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(t.title)+'</b><small>'+network(t.channel)+' '+esc(t.channel)+' · '+esc(t.format)+' · '+esc(t.owner||'Unassigned')+'</small>','post('+p.posts.indexOf(t)+')','name-link')+status(t)+btn(icon('message-square')+'<span class="sr">Discuss '+esc(t.title)+'</span>','discuss(&quot;'+t.id+'&quot;)','bare')+'</div>').join('')
-let taskRows=openTasks.slice(0,6).map(t=>btn('<span class="grow"><b>'+esc(t.title)+'</b><small>'+esc(t.owner||'Unassigned')+' · Due '+date(t.date)+'</small></span><span class="pill '+(t.date<day()?'amber':'gray')+'">'+(t.date<day()?'Overdue':'Open')+'</span>','task('+p.tasks.indexOf(t)+')','entry')).join('')
+let taskRows=prioLegend()+(openTasks.slice(0,6).map(x=>renderTaskItem(x,false,false)).join('')||empty('All production tasks are complete.'))+(doneTasks.length?'<details style="margin-top:12px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)">Completed tasks history ('+doneTasks.length+')</summary><div style="margin-top:6px">'+doneTasks.slice(0,6).map(x=>renderTaskItem(x,false,false)).join('')+'</div></details>':'')
 let recentAssets=p.assets.slice(0,4).map(a=>'<div>'+media(a)+'<b>'+esc(a.name)+'</b></div>').join('')
 let upcoming=p.posts.filter(t=>[2,3].includes(t.state)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5)
 let schedRows=upcoming.map(t=>'<div class="upcoming"><div class="when"><small>'+date(t.date).split(' ')[0]+'</small><b>'+new Date(t.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(t.title)+'</b><small>'+network(t.channel)+' '+esc(t.channel)+' · '+esc(t.format)+' · '+esc(t.time)+'</small>','post('+p.posts.indexOf(t)+')','name-link')+status(t)+'</div>').join('')
-return banner+kpis+'<div class="worktop">'+card('Priority queue · Revisions & drafts',queueRows||empty('No pending drafts or revisions. Create a post to get started.'),view(2,'Content planner'))+card('Production tasks',taskRows||empty('All production tasks are complete.'),view(10,'All tasks'))+'</div><div class="worktop">'+card('Recent creative assets','<div class="assets">'+(recentAssets||empty('Upload images or videos for upcoming posts.'))+'</div>',view(7,'Creative library'))+card('Approved & scheduled next',schedRows||empty('No upcoming scheduled posts yet.'),view(2,'Calendar'))+'</div>'
+return banner+kpis+'<div class="worktop">'+card('Priority queue · Revisions & drafts',queueRows||empty('No pending drafts or revisions. Create a post to get started.'),view(2,'Content planner'))+card('Assigned & priority tasks',taskRows,view(10,'All tasks'))+'</div><div class="worktop">'+card('Recent creative assets','<div class="assets">'+(recentAssets||empty('Upload images or videos for upcoming posts.'))+'</div>',view(7,'Brand kit & library'))+card('Approved & scheduled next',schedRows||empty('No upcoming scheduled posts yet.'),view(2,'Calendar'))+'</div>'
 }
 
 function clientDashboard(){

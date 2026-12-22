@@ -18,7 +18,7 @@ window.addEventListener('popstate',({state})=>{
 if(!db?.user||!state?.startSmart)return
 activeEntry=''
 const target=state.page
-if(!pages[target]||(guest()&&![0,12,3,2,9].includes(target))||(creator()&&![0,2,7,10,3,12,13].includes(target))||(!p&&![0,5,6].includes(target)))return go(0)
+if(!pages[target]||(guest()&&![0,12,3,2,9].includes(target))||(creator()&&![0,15,2,7,10,9,3,12,13].includes(target))||(target===15&&!admin()&&!creator())||(!p&&![0,5,6].includes(target)))return go(0)
 // Client changes stay in effect when navigating through previous pages.
 const sameClient=state.client===p?.id
 if(target===2){

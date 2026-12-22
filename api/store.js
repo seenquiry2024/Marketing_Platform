@@ -21,10 +21,23 @@ let database = null;
 async function connect() {
   if (database) return database;
   if (!env.DATABASE_URL) throw Error("Set DATABASE_URL");
-  client = new MongoClient(env.DATABASE_URL);
-  await client.connect();
-  database = client.db();
-  return database;
+  let lastErr;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      client = new MongoClient(env.DATABASE_URL, {
+        serverSelectionTimeoutMS: 8000,
+      });
+      await client.connect();
+      database = client.db();
+      return database;
+    } catch (err) {
+      lastErr = err;
+      await client?.close().catch(() => {});
+      client = null;
+      if (attempt < 4) await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
+  throw lastErr;
 }
 
 async function disconnect() {
@@ -118,6 +131,12 @@ async function media(brand, writing) {
   for (const asset of brand.assets || []) asset.src = await convert(asset.src);
   for (const msg of brand.messages || []) {
     if (msg.voice) msg.voice = await convert(msg.voice);
+  }
+  for (const entry of brand.inbox || []) {
+    if (entry.voice) entry.voice = await convert(entry.voice);
+  }
+  for (const meeting of brand.meetings || []) {
+    if (meeting.voice) meeting.voice = await convert(meeting.voice);
   }
   return brand;
 }

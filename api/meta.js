@@ -3,12 +3,12 @@ const { put } = require("./store");
 
 const GRAPH = "https://graph.facebook.com/v21.0";
 
-function config() {
+function config(creds = {}) {
   const env = process.env;
   return {
-    token: env.META_PAGE_ACCESS_TOKEN || "",
-    igUserId: env.META_IG_USER_ID || "",
-    fbPageId: env.META_FB_PAGE_ID || "",
+    token: creds.token || env.META_PAGE_ACCESS_TOKEN || "",
+    igUserId: creds.igUserId || env.META_IG_USER_ID || "",
+    fbPageId: creds.fbPageId || env.META_FB_PAGE_ID || "",
     publicUrl: (env.API_PUBLIC_URL || env.RENDER_EXTERNAL_URL || "").replace(
       /\/+$/,
       "",
@@ -73,8 +73,8 @@ async function resolveMediaUrl(src) {
   return `${publicUrl}/media/${key}?exp=${exp}&sig=${sig}`;
 }
 
-async function graphPost(endpoint, params) {
-  const { token } = config();
+async function graphPost(endpoint, params, tokenOverride) {
+  const token = tokenOverride || config().token;
   const body = new URLSearchParams({ ...params, access_token: token });
   const res = await fetch(`${GRAPH}/${endpoint}`, {
     method: "POST",
@@ -88,8 +88,8 @@ async function graphPost(endpoint, params) {
   return data;
 }
 
-async function waitForContainer(containerId) {
-  const { token } = config();
+async function waitForContainer(containerId, tokenOverride) {
+  const token = tokenOverride || config().token;
   for (let i = 0; i < 30; i++) {
     const res = await fetch(
       `${GRAPH}/${containerId}?fields=status_code&access_token=${encodeURIComponent(token)}`,
@@ -109,16 +109,12 @@ function buildCaption(caption, hashtags) {
   return [caption, hashtags].filter((s) => s && s.trim()).join("\n\n");
 }
 
-async function publishInstagram({
-  caption,
-  hashtags,
-  firstComment,
-  format,
-  media,
-  additionalMedia = [],
-}) {
-  const { igUserId } = config();
-  if (!igUserId) throw Error("Instagram API is not configured");
+async function publishInstagram(
+  { caption, hashtags, firstComment, format, media, additionalMedia = [] },
+  creds = {},
+) {
+  const { igUserId, token } = config(creds);
+  if (!igUserId || !token) throw Error("Instagram API is not configured for this client");
   const fullCaption = buildCaption(caption, hashtags);
   const extras = (additionalMedia || []).filter(Boolean);
   let creationId;
@@ -130,18 +126,26 @@ async function publishInstagram({
     for (const item of items) {
       const url = await resolveMediaUrl(item);
       const video = isVideo(item);
-      const child = await graphPost(`${igUserId}/media`, {
-        ...(video ? { media_type: "VIDEO", video_url: url } : { image_url: url }),
-        is_carousel_item: "true",
-      });
-      if (video) await waitForContainer(child.id);
+      const child = await graphPost(
+        `${igUserId}/media`,
+        {
+          ...(video ? { media_type: "VIDEO", video_url: url } : { image_url: url }),
+          is_carousel_item: "true",
+        },
+        token,
+      );
+      if (video) await waitForContainer(child.id, token);
       childIds.push(child.id);
     }
-    const parent = await graphPost(`${igUserId}/media`, {
-      media_type: "CAROUSEL",
-      children: childIds.join(","),
-      caption: fullCaption,
-    });
+    const parent = await graphPost(
+      `${igUserId}/media`,
+      {
+        media_type: "CAROUSEL",
+        children: childIds.join(","),
+        caption: fullCaption,
+      },
+      token,
+    );
     creationId = parent.id;
   } else {
     if (!media) {
@@ -149,58 +153,70 @@ async function publishInstagram({
     }
     const url = await resolveMediaUrl(media);
     const video = isVideo(media, format);
-    const container = await graphPost(`${igUserId}/media`, {
-      ...(video
-        ? { media_type: "REELS", video_url: url, share_to_feed: "true" }
-        : { image_url: url }),
-      caption: fullCaption,
-    });
-    if (video) await waitForContainer(container.id);
+    const container = await graphPost(
+      `${igUserId}/media`,
+      {
+        ...(video
+          ? { media_type: "REELS", video_url: url, share_to_feed: "true" }
+          : { image_url: url }),
+        caption: fullCaption,
+      },
+      token,
+    );
+    if (video) await waitForContainer(container.id, token);
     creationId = container.id;
   }
 
-  const published = await graphPost(`${igUserId}/media_publish`, {
-    creation_id: creationId,
-  });
+  const published = await graphPost(
+    `${igUserId}/media_publish`,
+    { creation_id: creationId },
+    token,
+  );
 
   if (firstComment && firstComment.trim() && published.id) {
-    await graphPost(`${published.id}/comments`, {
-      message: firstComment.trim(),
-    }).catch(() => {});
+    await graphPost(
+      `${published.id}/comments`,
+      { message: firstComment.trim() },
+      token,
+    ).catch(() => {});
   }
 
   return { remoteId: String(published.id) };
 }
 
-async function publishFacebook({ caption, hashtags, format, media }) {
-  const { fbPageId } = config();
-  if (!fbPageId) throw Error("Facebook API is not configured");
+async function publishFacebook(
+  { caption, hashtags, format, media },
+  creds = {},
+) {
+  const { fbPageId, token } = config(creds);
+  if (!fbPageId || !token) throw Error("Facebook API is not configured for this client");
   const message = buildCaption(caption, hashtags);
 
   if (media) {
     const url = await resolveMediaUrl(media);
     if (isVideo(media, format)) {
-      const res = await graphPost(`${fbPageId}/videos`, {
-        file_url: url,
-        description: message,
-      });
+      const res = await graphPost(
+        `${fbPageId}/videos`,
+        { file_url: url, description: message },
+        token,
+      );
       return { remoteId: String(res.id) };
     }
-    const res = await graphPost(`${fbPageId}/photos`, {
-      url,
-      caption: message,
-      published: "true",
-    });
+    const res = await graphPost(
+      `${fbPageId}/photos`,
+      { url, caption: message, published: "true" },
+      token,
+    );
     return { remoteId: String(res.post_id || res.id) };
   }
 
-  const res = await graphPost(`${fbPageId}/feed`, { message });
+  const res = await graphPost(`${fbPageId}/feed`, { message }, token);
   return { remoteId: String(res.id) };
 }
 
-async function publishPost(channel, payload) {
-  if (channel === "Instagram") return publishInstagram(payload);
-  if (channel === "Facebook") return publishFacebook(payload);
+async function publishPost(channel, payload, creds = {}) {
+  if (channel === "Instagram") return publishInstagram(payload, creds);
+  if (channel === "Facebook") return publishFacebook(payload, creds);
   throw Error("Unsupported Meta channel: " + channel);
 }
 
@@ -208,5 +224,6 @@ module.exports = {
   status,
   canAutoPublish,
   verifyMediaSignature,
+  resolveMediaUrl,
   publishPost,
 };

@@ -1,6 +1,6 @@
-const channels=['LinkedIn','Instagram','Email','YouTube','Facebook','X','Pinterest','Blog','Threads','TikTok','Google Business Profile','Universal']
+const channels=['LinkedIn','Instagram','Email','YouTube','Facebook','X','WhatsApp','Pinterest','Blog','Threads','TikTok','Google Business Profile','Universal']
 const stages=['New','Contacted','Qualified','Demo booked','Won','Lost']
-const states=['Draft','Internal review','Approved','Scheduled','Published','Client review','Changes requested','Failed','Sending']
+const states=['Draft','Internal review','Approved','Scheduled','Published','Client review','Changes requested','Failed','Sending','Founder review']
 const formats=['Post','Reel','Story','Carousel','Video','Blog','Newsletter','Short','Article','Document']
 const metrics=['Reach','Impressions','Likes','Comments','Shares','New followers','Website visits']
 const roles=['Admin','Manager','Creator','Client']
@@ -11,13 +11,16 @@ function check(ok,message='Action not permitted'){if(!ok)throw Error(message)}
 function clean(v){return typeof v==='string'?v.trim():''}
 function take(d,keys){return Object.fromEntries(keys.split(' ').map(k=>[k,clean(d[k])]))}
 function normalize(p){
-p.id??=uid();p.assets??=[];p.members??=[];p.accounts??=[];p.tasks??=[];p.reports??=[]
+p.id??=uid();p.assets??=[];p.members??=[];p.accounts??=[];p.tasks??=[];p.reports??=[];p.meetings??=[]
 for(let x of p.posts){x.id??=uid();x.history??=[];x.time??='10:00';x.format??='Post';x.channel??=p.campaigns[x.c].channel;x.owner??='';x.auto??=false}
 return p}
 function record(x,by,note=''){x.history.push({by,note,at:new Date().toISOString(),state:x.state,...take(x,'title copy format tags direction asset date time owner account channel label first alt link')})}
 const due=x=>new Date(x.date+'T'+x.time).getTime()<=Date.now()
 function numbers(obj){return Object.fromEntries(metrics.map(k=>{let n=Number(obj[k]||0);check(Number.isSafeInteger(n)&&n>=0,'Use whole numbers for metrics');return [k,n]}))}
 const sampleBusinesses=[
+['Sharmas','#1f4e5f','Specialty spices, pantry essentials, and festive gift boxes','Home cooks and festive gifters','Warm family-brand voice with recipe tips','Ritu Sharma','Festive spice launch','Everyday recipes','Order gift box','Save the recipe','Three spices for weeknight meals','Keep roasted cumin, Kashmiri chilli and cardamom on the front shelf for ten-minute dinners.','Inside the Sharmas packing room','Every festive box is packed fresh each Tuesday. Reserve yours before Friday noon.','Quick chai masala guide','Freshly crushed ginger and green cardamom make the difference. How do you brew yours?','Can we highlight the free delivery threshold in the caption?'],
+['Swati','#6d3b5b','Handcrafted contemporary ethnic wear and studio tailoring','Working women and festive shoppers','Refined editorial tone highlighting fabric and fit','Swati Verma','Autumn festive edit','Studio fittings','Book a fitting','Browse lookbook','Draped for all-day comfort','Lightweight handloom silk tailored for long celebrations without heavy lining.','Behind the embroidery frame','Each border takes fourteen hours of handwork in our studio before final fitting.','Styling one kurta three ways','Pair it with tailored trousers for work, or add a woven dupatta for evening dinners.','Please add the studio booking link in the first comment.'],
+['Aarav Studio','#284b63','Boutique architectural and interior photography for hospitality brands','Hotel founders and interior architects','Crisp visual storytelling with lighting details','Aarav Kapoor','Hospitality showcase','Lighting breakdowns','Book a shoot','View portfolio','Morning light in the courtyard','We timed the shoot for 7:15 AM so natural shadows frame the stone archway.','Before and after color grade','Subtle warmth preserves true wood tones without losing architectural detail.','Preparing a space for shoot day','Clear tabletop cables, steam linens, and keep one organic accent per frame.','Could we tag the architect in the LinkedIn version?'],
 ['Mango & Mill','#713b25','Neighbourhood bakery offering sourdough and seasonal pastries','Weekend brunch customers','Warm, with tasting notes and pickup times','Mira Rao','Saturday bake','Bread classes','Reserve a loaf','Join a class','The Saturday sourdough','Our sesame loaves come out of the oven at 8 on Saturday. Reserve yours for pickup before noon.','A first loaf from scratch','Bring a mixing bowl and leave with dough ready to bake. Our beginner class covers folding, shaping and proofing.','When to slice fresh bread','Give the crumb time to set before you cut the first slice. What do you put on yours?','Can we show the pickup window in the first frame?'],
 ['Loomfield Studio','#374e74','Small-batch woven home textiles','Homeowners and interior designers','Use material details and natural light','Dev Iyer','Indigo collection','Inside the workshop','Shop the collection','Request a swatch','Indigo at the table','Two shades of indigo, one reversible runner. See how it looks against oak and walnut.','From thread to cloth','Watch our weavers set up a new stripe pattern. Request a swatch to compare the texture at home.','Three ways to layer linen','Start with a plain tablecloth, add a narrow runner and fold a contrasting napkin into each setting.','Please include the reverse side in the carousel.'],
 ['Trailnest Stays','#254c3e','Independent hillside cabins for short breaks','Families and weekend travellers','Calm descriptions and practical travel details','Leena Das','Weekend stays','Local trails','Check availability','Save the map','Two nights in the hills','Arrive on Friday, walk to the orchard on Saturday and leave time for a slow breakfast on Sunday.','From cabin to orchard','Our illustrated map marks the trail entrance and the shaded picnic stop. Save a copy before your visit.','Packing for the hills','Bring a light layer for the veranda and a book for the window seat.','Can we include the arrival time alongside the cabin photos?'],
@@ -50,7 +53,7 @@ if(state===5)t.deadline=day(1)
 if(state===4){t.published=t.date;t.metrics=numbers({Reach:830+229*i+89*j,Impressions:1430+342*i+154*j,Likes:35+13*i+j,Comments:7+i+j,Shares:4+i+j,'New followers':7+i,'Website visits':38+i*9+j})}
 return t})
 let leads=Array.from({length:12+4*i},(_,k)=>({name:'Sample enquiry '+(k+1),date:day(-((k*7+i)%27)),c:k%2,stage:[0,1,2,3,1,4,0,5][(k+i)%8],notes:''}))
-let client=normalize({name,color,value,audience,brand,contact,demo:true,sampleKey:key,campaigns,posts,leads,members:[{name:owner,role:'Designer'},{name:reviewer,role:'Manager'}],tasks:[{title:'Prepare '+first+' artwork',owner,date:day(-1),done:true},{title:'Review '+second,owner:reviewer,date:day(2),done:false}],messages:[]})
+let client=normalize({name,color,value,audience,brand,contact,demo:true,sampleKey:key,campaigns,posts,leads,members:[{name:owner,role:'Designer'},{name:reviewer,role:'Manager'}],tasks:[{id:uid(),title:'Finalize '+first+' reel cut',owner,date:day(),priority:'P1',category:'priority',notes:'Urgent client review — deliver within 6 hours.',dueAt:new Date(Date.now()+6*3600000).toISOString(),done:false},{id:uid(),title:'Design '+second+' carousel slides',owner,date:day(),priority:'P2',category:'priority',notes:'24-hour turnaround for tomorrow’s schedule.',dueAt:new Date(Date.now()+24*3600000).toISOString(),done:false},{id:uid(),title:'Organize brand asset folder for '+name,owner:reviewer,date:day(2),priority:'P3',category:'generic',notes:'Standard 48-hour housekeeping task.',dueAt:new Date(Date.now()+48*3600000).toISOString(),done:false}],messages:[]})
 client.messages.push({id:uid(),user:'demo-'+i,author:contact,role:'Client',topic:posts[0].id,reply:'',text:question,at:new Date(Date.now()-(i+1)*3600000).toISOString()})
 products.push(client);count++
 })
@@ -73,7 +76,7 @@ let [title,detail,tip,ask,reply,rival]=[
 ['From sketch to final cut','Our latest tabletop shoot began with three pencil frames and a single moving light.','Sketch the final crop before filming so the product stays in view on vertical screens.','Can you deliver both vertical and landscape cuts?','Yes, we plan the framing for both versions during the shoot.','Lightbox Works'],
 ['A brighter windowsill','A pair of small clay pots and a shallow tray make a garden that fits on a narrow sill.','Measure the depth of the sill as well as the width before choosing a planter.','Does the workshop include a pot to take home?','Yes, the class includes a clay pot and a matching saucer.','Plant Corner'],
 ['A release in one view','Sort the release board by the person responsible and review only the changes that are waiting for approval.','Save a filtered view for each weekly handover so everyone sees the same list.','Can our reviewers see just their assigned tickets?','Choose the reviewer filter and save that view for the next release.','Sprintdock']
-][index+1]
+][((index+1)%10+10)%10]
 let rand=n=>Math.floor(Math.random()*n),offset=index+1,ago=h=>new Date(Date.now()-h*3600000).toISOString()
 let key=p.name.replace(/[^a-z0-9]/gi,''),who=p.members[0]?.name||'Priya',manager=p.members[1]?.name||'Kiran'
 let people=['Anika Rao','Nikhil Sen','Kavya Shah','Ishaan Das','Leela Roy','Tara Bose','Neil Nair','Sana Karim','Aditi Mehta','Ravi Patel','Vani Jain','Ira Paul']
@@ -136,7 +139,7 @@ check(admin||u.client===client)
 if(op==='examples'){check(admin);addSampleClients(data);data.forEach(populateExamples);return}
 if(op==='profile'){
 check(admin||manager&&p)
-let v=take(d,'name audience value color brand contact competitors')
+let v=take(d,'name audience value color brand contact competitors website')
 check(v.name&&v.audience&&v.value,'Complete the client brief')
 if(v.color)check(/^#[a-f0-9]{6}$/i.test(v.color))
 if(d.logo)check(/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(d.logo))
@@ -150,7 +153,7 @@ check(Array.isArray(d.ids)&&d.ids.length&&d.ids.length<=150&&['transition','shif
 for(let key of new Set(d.ids))apply(data,u,{client,id:key,op:d.action,d:{next:d.next,note:d.note,date:d.date,label:d.label,days:d.days}})
 return}
 if(op==='preferences'){
-check(!external&&manager&&['Two stages','Manager only','Client only','Optional','None'].includes(d.workflow))
+check(!external&&manager&&['Three stages','Two stages','Manager only','Client only','Optional','None'].includes(d.workflow))
 check(!d.slots||d.slots.split(',').every(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t.trim())),'Enter 24-hour times separated by commas.')
 p.workflow=d.workflow;p.slots=clean(d.slots);return}
 if(op==='memo'){
@@ -168,18 +171,35 @@ x.feedback.push({id:uid(),at:new Date().toISOString(),by:u.name,...take(d,'text 
 if(op==='inbox'){
 check(!external&&Array.isArray(d.entries)&&d.entries.length<=300)
 p.inbox??=[]
-const inboxCats=['Grievances','Discussion','Approvals']
+const inboxCats=['Discussions','Approvals','Complaints','Grievances']
+const inboxChannels=[...channels,'Outlook','Phone']
 for(let r of d.entries){
 let entry=take(r,'channel kind author text sentiment remoteId category')
-check(channels.includes(entry.channel)&&['Comment','DM','Mention'].includes(entry.kind)&&entry.text&&entry.author,'Check channel, type, author and message')
-if(!inboxCats.includes(entry.category))entry.category=entry.sentiment==='Negative'?'Grievances':/approv|sign[- ]?off|confirm/i.test(entry.text)?'Approvals':'Discussion'
+if(entry.category==='Discussion')entry.category='Discussions'
+check(inboxChannels.includes(entry.channel)&&['Comment','DM','Mention','Email','Call'].includes(entry.kind)&&(entry.text||r.voice)&&entry.author,'Check channel, type, author and message')
+if(r.voice){check(/^data:audio\/[a-z0-9.+-]+(?:;[^;,=]+=[^;,]+)*;base64,[a-zA-Z0-9+/=]+$/i.test(r.voice)&&r.voice.length<6000000,'Invalid audio note');entry.voice=r.voice;entry.voiceDuration=Math.max(0,Math.min(600,Math.round(Number(r.voiceDuration)||0)))}
+if(!inboxCats.includes(entry.category))entry.category=entry.sentiment==='Negative'?'Grievances':/complain|refund|broken|issue/i.test(entry.text)?'Complaints':/approv|sign[- ]?off|confirm/i.test(entry.text)?'Approvals':'Discussions'
 if(entry.remoteId&&p.inbox.some(v=>v.channel===entry.channel&&v.remoteId===entry.remoteId))continue
 p.inbox.unshift({...entry,id:uid(),status:'Open',owner:'',reply:'',at:new Date().toISOString()})}
 return}
 if(op==='triage'){
 let z=p.inbox?.find(v=>v.id===id);check(!external&&z&&(!z.attempt||z.reply===d.reply)&&['Open','Later','Done'].includes(d.status))
-if(d.category&&!['Grievances','Discussion','Approvals'].includes(d.category))delete d.category
+if(d.category==='Discussion')d.category='Discussions'
+if(d.category&&!['Discussions','Approvals','Complaints','Grievances'].includes(d.category))delete d.category
 Object.assign(z,take(d,'status owner reply sentiment category'));return}
+if(op==='meeting'){
+check(!external&&clean(d.title))
+p.meetings??=[]
+if(d.remove&&id){p.meetings=p.meetings.filter(m=>m.id!==id);return}
+let entry={...take(d,'title date attendees summary actions source transcript'),by:u.name,at:new Date().toISOString()}
+if(d.voice){check(/^data:audio\/[a-z0-9.+-]+(?:;[^;,=]+=[^;,]+)*;base64,[a-zA-Z0-9+/=]+$/i.test(d.voice)&&d.voice.length<6000000,'Invalid voice recording');entry.voice=d.voice;entry.voiceDuration=Math.max(0,Math.min(600,Math.round(Number(d.voiceDuration)||0)))}
+if(id){let existing=p.meetings.find(m=>m.id===id);check(existing);Object.assign(existing,entry)}
+else p.meetings.unshift({...entry,id:uid()})
+return}
+if(op==='deletePost'){
+check(manager&&x&&![4,8].includes(x.state),'Only non-published posts can be deleted or cancelled')
+p.posts=p.posts.filter(v=>v.id!==x.id)
+return}
 if(op==='template'){
 check(!external&&clean(d.name)&&clean(d.copy))
 p.templates??=[];p.templates.push(take(d,'name copy tags first alt format asset label'));return}
@@ -213,7 +233,27 @@ if(op==='benchmark'){
 let t={...take(d,'name channel topic date'),count:+d.count,interactions:+d.interactions}
 check(t.name&&channels.includes(t.channel)&&Number.isSafeInteger(t.count)&&t.count>0&&Number.isSafeInteger(t.interactions)&&t.interactions>=0)
 p.benchmarks??=[];if(id==null)p.benchmarks.push(t);else p.benchmarks[id]=t;return}
-if(op==='task'){let t={...take(d,'title owner date'),done:d.done==='1'};check(t.title&&t.date);if(id==null)p.tasks.push(t);else p.tasks[id]=t;return}
+if(op==='task'){
+let prio=['P1','P2','P3'].includes(d.priority)?d.priority:'P2'
+let slaHours=prio==='P1'?6:prio==='P2'?24:48
+let cat=d.category==='generic'?'generic':'priority'
+let existing=id!=null?p.tasks[id]:null
+let done=d.done==='1'||d.done===true
+let t={
+id:existing?.id||uid(),
+...take(d,'title owner date notes'),
+priority:prio,
+category:cat,
+slaHours,
+dueAt:d.dueAt||existing?.dueAt||new Date(Date.now()+slaHours*3600000).toISOString(),
+assignedBy:existing?.assignedBy||by,
+done,
+completedAt:done?(existing?.completedAt||new Date().toISOString()):'',
+completedBy:done?(existing?.completedBy||by):''
+}
+check(t.title&&t.date)
+if(id==null)p.tasks.unshift(t);else p.tasks[id]=t
+return}
 if(op==='lead'){let l={...take(d,'name notes date'),stage:+d.stage,c:+d.c};check(l.name&&p.campaigns[l.c]&&stages[l.stage]);if(id==null)p.leads.unshift(l);else p.leads[id]=l;return}
 function draft(t){
 let z={...take(t,'title date time format copy tags direction owner asset account link deadline label first alt channel'),c:+t.c}
@@ -257,7 +297,9 @@ if(op==='transition'){
 let next=+d.next,note=clean(d.note)
 let flow=p.workflow||'Two stages'
 let start=flow==='None'?[3]:flow==='Optional'?[1,3]:flow==='Client only'?[5]:[1]
-check(({0:start,1:flow==='Two stages'?[5,6]:[2,6],5:[2,6],6:start,2:[3,4],3:[2,4],7:[2,4]})[x.state]?.includes(next),'Invalid workflow step')
+let afterInternal=flow==='Three stages'?[9,6]:flow==='Two stages'?[5,6]:[2,6]
+check(({0:start,1:afterInternal,9:[5,6],5:[2,6],6:start,2:[3,4],3:[2,4],7:[2,4]})[x.state]?.includes(next),'Invalid workflow step')
+if(x.state===9)check(admin,'Founder approval is required at level 2')
 if(next===3)check(manager)
 check(manager||[0,6].includes(x.state)||external)
 if(x.state===5&&u.role!=='Local')check(external||admin&&u.manual,'A client login is required for sign-off')
@@ -271,15 +313,141 @@ function stats(p,from,to,c=-1){
 let posts=p.posts.filter(x=>x.state===4&&(x.published||x.date)>=from&&(x.published||x.date)<=to&&(c<0||x.c===c))
 let m=Object.fromEntries(metrics.map(k=>[k,posts.reduce((n,x)=>n+(x.metrics?.[k]||0),0)]))
 return {Published:posts.length,'With metrics':posts.filter(x=>x.metrics).length,...m,'Engagement rate':m.Reach?((m.Likes+m.Comments+m.Shares)*100/m.Reach).toFixed(2)+'%':'—'}}
-function report(p,from,to){return {name:p.name,from,to,total:stats(p,from,to),rows:p.campaigns.map((c,i)=>({name:c.name,...stats(p,from,to,i)}))}}
+function report(p,from,to){
+let today=day()
+let periodPosts=(p.posts||[]).filter(x=>(x.date>=from&&x.date<=to)||(x.published&&x.published>=from&&x.published<=to))
+let postsDone=periodPosts.filter(x=>x.state===4)
+let postsOnTime=postsDone.filter(x=>!x.published||x.published<=x.date)
+let postsDelayed=postsDone.filter(x=>x.published&&x.published>x.date)
+let postsOverdue=periodPosts.filter(x=>x.state!==4&&x.date<today)
+let periodTasks=(p.tasks||[]).filter(t=>t.date>=from&&t.date<=to||!t.done)
+let tasksDone=periodTasks.filter(t=>t.done)
+let tasksOverdue=periodTasks.filter(t=>!t.done&&t.date<today)
+let byPrio=code=>({
+given:periodTasks.filter(t=>(t.priority||'P2')===code).length,
+done:periodTasks.filter(t=>(t.priority||'P2')===code&&t.done).length
+})
+let p1=byPrio('P1'),p2=byPrio('P2'),p3=byPrio('P3')
+let postCompletionPct=periodPosts.length?Math.round(100*postsDone.length/periodPosts.length):100
+let onTimePct=postsDone.length?Math.round(100*postsOnTime.length/postsDone.length):100
+let taskCompletionPct=periodTasks.length?Math.round(100*tasksDone.length/periodTasks.length):100
+let score=Math.round((postCompletionPct+onTimePct+taskCompletionPct)/3)
+let verdict=score>=80&&tasksOverdue.length===0?'On Track':score>=55?'Needs Attention':'Behind Schedule'
+let periodLeads=(p.leads||[]).filter(l=>l.date>=from&&l.date<=to)
+let delivery={
+postsPlanned:periodPosts.length,
+postsDone:postsDone.length,
+postsPending:periodPosts.length-postsDone.length,
+postsOnTime:postsOnTime.length,
+postsDelayed:postsDelayed.length,
+postsOverdue:postsOverdue.length,
+postCompletionPct,
+onTimePct,
+tasksGiven:periodTasks.length,
+tasksDone:tasksDone.length,
+tasksOverdue:tasksOverdue.length,
+taskCompletionPct,
+p1Given:p1.given,p1Done:p1.done,
+p2Given:p2.given,p2Done:p2.done,
+p3Given:p3.given,p3Done:p3.done,
+leadsTotal:periodLeads.length,
+dealsWon:periodLeads.filter(l=>l.stage===4).length,
+score,
+verdict
+}
+let activityComparison=periodPosts.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(0,25).map(x=>({
+title:x.title,
+channel:x.channel,
+format:x.format,
+planned:x.date,
+actual:x.state===4?(x.published||x.date):'Pending',
+status:x.state===4?(!x.published||x.published<=x.date?'On time':'Delayed'):(x.date<today?'Overdue':'In progress')
+}))
+return {
+name:p.name,
+from,
+to,
+total:stats(p,from,to),
+delivery,
+activityComparison,
+rows:p.campaigns.map((c,i)=>({
+name:c.name,
+Planned:periodPosts.filter(x=>x.c===i).length,
+...stats(p,from,to,i)
+}))
+}}
 async function pdf(r){
 const lib=typeof module==='object'?require('./pdf-lib.js'):PDFLib
 let doc=await lib.PDFDocument.create(),font=await doc.embedFont('Helvetica'),bold=await doc.embedFont('Helvetica-Bold'),page,y
-function text(t,x,size=11,b=false){page.drawText(String(t).replace(/[^\x20-\x7e\u00a0-\u00ff\u2014]/g,'?'),{x,y,size,font:b?bold:font,color:lib.rgb(.05,.22,.18)})}
-function start(){page=doc.addPage([595,842]);y=790;text('START SMART     /     CLIENT REPORT',42,11,true);y-=45;text(r.name.slice(0,40),42,21,true);y-=26;text(r.from+'   to   '+r.to,42);y-=35}
-function head(){text('Campaign',42,10,true);text('Posts',267,10,true);text('Reach',327,10,true);text('Impressions',397,10,true);text('Engagement',490,10,true);y-=25}
-start();for(let [k,v] of Object.entries(r.total)){text(k,42);text(v,230,12,true);y-=23}
-y-=12;text('Engagement = (likes + comments + shares) / summed post reach.',42,10);y-=18;text('Metrics cover measured posts only. Reach may include repeat viewers.',42,10);y-=40;head()
-for(let a of r.rows){if(y<55){start();head()}text(a.name.slice(0,32),42,10);text(a.Published,267);text(a.Reach,327);text(a.Impressions,397);text(a['Engagement rate'],490);y-=24}
+function text(t,x,size=10.5,b=false){page.drawText(String(t??'').replace(/[^\x20-\x7e\u00a0-\u00ff\u2014]/g,'?'),{x,y,size,font:b?bold:font,color:lib.rgb(.11,.12,.14)})}
+function start(){page=doc.addPage([595,842]);y=795;text('START SMART  /  PERFORMANCE & DELIVERY REPORT',42,10,true);y-=34;text(r.name.slice(0,42),42,20,true);y-=22;text(r.from+'  to  '+r.to+(r.delivery?.verdict?'   |   Verdict: '+r.delivery.verdict+' ('+r.delivery.score+'%)':''),42,10.5);y-=28}
+function ensure(need=60){if(y<need)start()}
+start()
+if(r.delivery){
+let d=r.delivery
+text('1. ACTIVITIES GIVEN VS. DONE & DEADLINE PERFORMANCE',42,11,true);y-=20
+let dRows=[
+['Content deliverables (Done / Given)',d.postsDone+' / '+d.postsPlanned+' ('+d.postCompletionPct+'%)'],
+['Deadline adherence (On-time / Delayed)',d.postsOnTime+' on time, '+d.postsDelayed+' delayed ('+d.onTimePct+'% on-time)'],
+['Overdue deliverables',String(d.postsOverdue)],
+['Team tasks (Done / Given)',d.tasksDone+' / '+d.tasksGiven+' ('+d.taskCompletionPct+'%) | '+d.tasksOverdue+' overdue'],
+['Priority SLA (P1 6h / P2 24h / P3 48h)','P1: '+d.p1Done+'/'+d.p1Given+'  |  P2: '+d.p2Done+'/'+d.p2Given+'  |  P3: '+d.p3Done+'/'+d.p3Given],
+['Leads generated / Deals won',d.leadsTotal+' leads  |  '+d.dealsWon+' won']
+]
+for(let [k,v] of dRows){ensure(55);text(k,42,10);text(v,285,10,true);y-=18}
+y-=14
+}
+ensure(140);text('2. PERFORMANCE METRICS SUMMARY',42,11,true);y-=20
+for(let [k,v] of Object.entries(r.total)){ensure(55);text(k,42,10);text(v,285,10.5,true);y-=18}
+y-=8;text('Engagement = (likes + comments + shares) / summed post reach (measured posts only).',42,9);y-=24
+ensure(90);text('3. CAMPAIGN BREAKDOWN (GIVEN VS. PUBLISHED)',42,11,true);y-=20
+function head(){text('Campaign',42,9.5,true);text('Given',225,9.5,true);text('Done',268,9.5,true);text('Reach',318,9.5,true);text('Impr.',388,9.5,true);text('Eng.',468,9.5,true);y-=18}
+head()
+for(let a of r.rows){if(y<55){start();head()}text(a.name.slice(0,28),42,9.5);text(a.Planned??a.Published,225,9.5);text(a.Published,268,9.5);text(a.Reach,318,9.5);text(a.Impressions,388,9.5);text(a['Engagement rate'],468,9.5);y-=18}
+if((r.activityComparison||[]).length){
+y-=14;ensure(90);text('4. DELIVERABLE DEADLINE COMPARISON',42,11,true);y-=20
+function actHead(){text('Deliverable',42,9.5,true);text('Channel',245,9.5,true);text('Planned',325,9.5,true);text('Actual',400,9.5,true);text('Deadline',480,9.5,true);y-=18}
+actHead()
+for(let item of r.activityComparison){if(y<55){start();actHead()}text(item.title.slice(0,30),42,9);text(item.channel.slice(0,12),245,9);text(item.planned,325,9);text(item.actual,400,9);text(item.status,480,9,true);y-=17}
+}
 return doc.save()}
-if(typeof module==='object')module.exports={populateExamples,apply,day,normalize,record,roles,due,report,pdf,numbers,check,uid,clean,metrics}
+async function momPdf(mom,clientName=''){
+const lib=typeof module==='object'?require('./pdf-lib.js'):PDFLib
+let doc=await lib.PDFDocument.create(),font=await doc.embedFont('Helvetica'),bold=await doc.embedFont('Helvetica-Bold'),page,y
+function sanitize(s){return String(s??'').replace(/[^\x20-\x7e\u00a0-\u00ff\u2014]/g,'?')}
+function start(){page=doc.addPage([595,842]);y=795;page.drawText('START SMART  /  MINUTES OF MEETING (MOM)',{x:42,y,size:10,font:bold,color:lib.rgb(.11,.12,.14)});y-=30}
+function wrapLines(str,maxChars=82){
+let out=[]
+for(let para of sanitize(str).split(/\r?\n/)){
+let words=para.trim().split(/\s+/).filter(Boolean)
+if(!words.length){out.push('');continue}
+let line=''
+for(let w of words){
+if((line+' '+w).trim().length>maxChars){if(line)out.push(line);line=w}
+else line=(line?line+' ':'')+w
+}
+if(line)out.push(line)
+}
+return out}
+function drawLines(lines,size=10.5,isBold=false,gap=16){
+for(let l of lines){
+if(y<55)start()
+if(l)page.drawText(l,{x:42,y,size,font:isBold?bold:font,color:lib.rgb(.11,.12,.14)})
+y-=gap
+}}
+start()
+drawLines([sanitize(mom.title||(clientName+' · Minutes of Meeting')).slice(0,68)],18,true,24)
+drawLines([sanitize('Client: '+(clientName||'—')+'   |   Date: '+(mom.date||day())+'   |   Source: '+(mom.source||'Wispr Flow'))],10,false,18)
+if(mom.attendees)drawLines(wrapLines('Attendees: '+mom.attendees,84),10,false,16)
+y-=10
+if(mom.summary){
+drawLines(['SUMMARY & KEY DECISIONS'],11,true,18)
+drawLines(wrapLines(mom.summary,82),10.5,false,16)
+y-=10
+}
+if(mom.actions){
+drawLines(['ACTION ITEMS & OWNERS'],11,true,18)
+drawLines(wrapLines(mom.actions,82),10.5,false,16)
+}
+return doc.save()}
+if(typeof module==='object')module.exports={populateExamples,apply,day,normalize,record,roles,due,report,pdf,momPdf,numbers,check,uid,clean,metrics}

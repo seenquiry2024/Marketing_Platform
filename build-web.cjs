@@ -30,3 +30,5 @@ if (
 )
   throw Error("Workspace adapter mismatch");
 fs.writeFileSync(dir + "/workspace.js", runtime);
+if (fs.existsSync("web/favicon.svg"))
+  fs.copyFileSync("web/favicon.svg", dir + "/favicon.svg");

@@ -9,16 +9,31 @@ const apiRoutes = [
   "/draft",
   "/login",
   "/quick-login",
+  "/reset-password",
   "/logout",
   "/user",
   "/setup",
   "/remove",
   "/conversation",
   "/report",
+  "/report-send",
   "/caption-room",
   "/review-link",
   "/shared-review",
   "/inbox-sync",
+  "/publish-now",
+  "/account-connect",
+  "/mom-generate",
+  "/mom-send",
+  "/content-ideas",
+  "/content-ideas-clear",
+  "/content-ideas-save",
+  "/content-ideas-load",
+  "/content-ideas-delete-saved",
+  "/brand-kit-analyze",
+  "/brand-kit-apply",
+  "/dpdp-export",
+  "/dpdp-erase",
 ];
 
 const proxy = Object.fromEntries(
@@ -33,7 +48,10 @@ const proxy = Object.fromEntries(
 
 const headers = {
   "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "same-origin",
+  "Permissions-Policy":
+    "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)",
 };
 
 export default defineConfig({
