@@ -32,3 +32,9 @@ if (
 fs.writeFileSync(dir + "/workspace.js", runtime);
 if (fs.existsSync("web/favicon.svg"))
   fs.copyFileSync("web/favicon.svg", dir + "/favicon.svg");
+if (fs.existsSync("web/logos")) {
+  fs.mkdirSync(dir + "/logos", { recursive: true });
+  for (const file of fs.readdirSync("web/logos")) {
+    fs.copyFileSync("web/logos/" + file, dir + "/logos/" + file);
+  }
+}

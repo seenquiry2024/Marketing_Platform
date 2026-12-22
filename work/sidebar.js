@@ -40,9 +40,16 @@ const clientMarks=[
 ['bde3dc','<path fill="#16524e" d="M15 26C5 26 5 18 5 14q11 0 10 12M17 26q0-12 11-12 0 12-11 12M16 4q-8 11 0 12 8-1 0-12"/>'],
 ['4846aa','<path d="m4 10 12-6 12 6-12 6zm0 6 4-2 8 4 8-4 4 2-12 6zm0 6 4-2 8 4 8-4 4 2-12 6z"/>']
 ]
+const defaultClientLogos={
+  'svadhyaya':'/logos/svadhyaya.png',
+  'shardas stuti':'/logos/shardas-stuti.png',
+  'start smart':'/logos/start-smart.png'
+}
 function clientLogo(v){
-let mark=v.demo&&clientMarks[['Slotwise',...sampleBusinesses.map(b=>b[0])].indexOf(v.name)]
-return '<span class="clientLogo" aria-hidden="true">'+(v.logo?'<img alt="" src="'+esc(v.logo)+'">':mark?'<svg viewBox="0 0 32 32" fill="white"><rect width="32" height="32" fill="#'+mark[0]+'"/>'+mark[1]+'</svg>':esc(initials(v.name)))+'</span>'
+let key=(v?.name||'').trim().toLowerCase()
+let src=v?.logo||defaultClientLogos[key]||''
+let mark=v?.demo&&clientMarks[['Slotwise',...sampleBusinesses.map(b=>b[0])].indexOf(v.name)]
+return '<span class="clientLogo" aria-hidden="true">'+(src?'<img alt="" src="'+esc(src)+'">':mark?'<svg viewBox="0 0 32 32" fill="white"><rect width="32" height="32" fill="#'+mark[0]+'"/>'+mark[1]+'</svg>':esc(initials(v?.name||'')))+'</span>'
 }
 function clientPicker(){
 return '<button id="clientButton" popovertarget="clientOptions" aria-label="Current client, '+esc(p.name)+'">'+clientLogo(p)+'<span>'+esc(p.name)+'</span>'+icon('chevron-down')+'</button><div id="clientOptions" popover onbeforetoggle="positionClients(event)" ontoggle="if(event.newState===&quot;open&quot;)this.querySelector(&quot;[aria-current]&quot;).focus()" onkeydown="clientKeys(event)" role="group" aria-label="Switch client">'+db.products.map((v,i)=>'<button '+(v===p?'aria-current="true"':'')+' onclick="chooseClient('+i+')">'+clientLogo(v)+'<span>'+esc(v.name)+'</span>'+(v===p?icon('check'):'')+'</button>').join('')+'</div>'
