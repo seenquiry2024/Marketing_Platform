@@ -8,16 +8,29 @@ const { verifyMediaSignature } = require("./meta");
 const { context } = require("./workflows.cjs");
 
 const env = process.env;
-const origin = new URL(env.WEB_ORIGIN || "http://localhost:3000");
+const rawOrigins = (env.WEB_ORIGIN || "http://localhost:3000")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+const parsedOrigins = rawOrigins.map((u) => new URL(u));
+const origin = parsedOrigins[0];
 const local =
   ["localhost", "127.0.0.1"].includes(origin.hostname) && !env.RENDER;
+const allowedOrigins = new Set(parsedOrigins.map((u) => u.origin));
+if (!local) {
+  allowedOrigins.add("https://marketing.seenterprises.in");
+  allowedOrigins.add("https://marketingplatform-eight.vercel.app");
+}
 
 if (
   !local &&
   (!env.WEB_ORIGIN ||
-    origin.protocol !== "https:" ||
-    origin.hostname === "localhost" ||
-    origin.hostname === "127.0.0.1")
+    parsedOrigins.some(
+      (u) =>
+        u.protocol !== "https:" ||
+        u.hostname === "localhost" ||
+        u.hostname === "127.0.0.1",
+    ))
 ) {
   throw Error("Set an HTTPS WEB_ORIGIN");
 }
@@ -337,7 +350,7 @@ async function start() {
     const route = req.params.route;
     const reqOrigin = req.headers.origin;
     const allowedOrigin =
-      reqOrigin === origin.origin ||
+      (reqOrigin && allowedOrigins.has(reqOrigin)) ||
       (local &&
         reqOrigin &&
         (reqOrigin === `http://localhost:${origin.port || 3000}` ||
