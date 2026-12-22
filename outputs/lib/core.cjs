@@ -18,43 +18,119 @@ function record(x,by,note=''){x.history.push({by,note,at:new Date().toISOString(
 const due=x=>new Date(x.date+'T'+x.time).getTime()<=Date.now()
 function numbers(obj){return Object.fromEntries(metrics.map(k=>{let n=Number(obj[k]||0);check(Number.isSafeInteger(n)&&n>=0,'Use whole numbers for metrics');return [k,n]}))}
 const sampleBusinesses=[
-['Sharmas','#1f4e5f','Specialty spices, pantry essentials, and festive gift boxes','Home cooks and festive gifters','Warm family-brand voice with recipe tips','Ritu Sharma','Festive spice launch','Everyday recipes','Order gift box','Save the recipe','Three spices for weeknight meals','Keep roasted cumin, Kashmiri chilli and cardamom on the front shelf for ten-minute dinners.','Inside the Sharmas packing room','Every festive box is packed fresh each Tuesday. Reserve yours before Friday noon.','Quick chai masala guide','Freshly crushed ginger and green cardamom make the difference. How do you brew yours?','Can we highlight the free delivery threshold in the caption?'],
-['Swati','#6d3b5b','Handcrafted contemporary ethnic wear and studio tailoring','Working women and festive shoppers','Refined editorial tone highlighting fabric and fit','Swati Verma','Autumn festive edit','Studio fittings','Book a fitting','Browse lookbook','Draped for all-day comfort','Lightweight handloom silk tailored for long celebrations without heavy lining.','Behind the embroidery frame','Each border takes fourteen hours of handwork in our studio before final fitting.','Styling one kurta three ways','Pair it with tailored trousers for work, or add a woven dupatta for evening dinners.','Please add the studio booking link in the first comment.'],
-['Aarav Studio','#284b63','Boutique architectural and interior photography for hospitality brands','Hotel founders and interior architects','Crisp visual storytelling with lighting details','Aarav Kapoor','Hospitality showcase','Lighting breakdowns','Book a shoot','View portfolio','Morning light in the courtyard','We timed the shoot for 7:15 AM so natural shadows frame the stone archway.','Before and after color grade','Subtle warmth preserves true wood tones without losing architectural detail.','Preparing a space for shoot day','Clear tabletop cables, steam linens, and keep one organic accent per frame.','Could we tag the architect in the LinkedIn version?'],
-['Mango & Mill','#713b25','Neighbourhood bakery offering sourdough and seasonal pastries','Weekend brunch customers','Warm, with tasting notes and pickup times','Mira Rao','Saturday bake','Bread classes','Reserve a loaf','Join a class','The Saturday sourdough','Our sesame loaves come out of the oven at 8 on Saturday. Reserve yours for pickup before noon.','A first loaf from scratch','Bring a mixing bowl and leave with dough ready to bake. Our beginner class covers folding, shaping and proofing.','When to slice fresh bread','Give the crumb time to set before you cut the first slice. What do you put on yours?','Can we show the pickup window in the first frame?'],
-['Loomfield Studio','#374e74','Small-batch woven home textiles','Homeowners and interior designers','Use material details and natural light','Dev Iyer','Indigo collection','Inside the workshop','Shop the collection','Request a swatch','Indigo at the table','Two shades of indigo, one reversible runner. See how it looks against oak and walnut.','From thread to cloth','Watch our weavers set up a new stripe pattern. Request a swatch to compare the texture at home.','Three ways to layer linen','Start with a plain tablecloth, add a narrow runner and fold a contrasting napkin into each setting.','Please include the reverse side in the carousel.'],
-['Trailnest Stays','#254c3e','Independent hillside cabins for short breaks','Families and weekend travellers','Calm descriptions and practical travel details','Leena Das','Weekend stays','Local trails','Check availability','Save the map','Two nights in the hills','Arrive on Friday, walk to the orchard on Saturday and leave time for a slow breakfast on Sunday.','From cabin to orchard','Our illustrated map marks the trail entrance and the shaded picnic stop. Save a copy before your visit.','Packing for the hills','Bring a light layer for the veranda and a book for the window seat.','Can we include the arrival time alongside the cabin photos?'],
-['Paperwing Learning','#5d447b','Project-based design courses with mentor feedback','College students and early-career designers','Show student work and explain the process','Asha Menon','Portfolio lab','Mentor sessions','View the syllabus','Reserve a seat','One project, three drafts','See how a rough sketch became a case study through three rounds of mentor feedback.','Portfolio office hours','Bring one unfinished project and one question. We will review structure, images and the story behind your decisions.','Choosing your first case study','Pick a project where you can explain a decision you changed and why.','Could the first slide mention that unfinished projects are welcome?'],
-['Trellis Works','#385444','Workspace design and installation for small teams','Studio founders and office managers','Use floor plans and clear measurements','Arjun Bose','Small office makeovers','Planning clinics','Request a layout','Book a consultation','Room for six desks','We moved storage to one wall and kept the window line clear. Swipe through the new six-person layout.','A floor plan review','Bring a sketch of your office to our planning clinic. We will mark circulation routes and quieter spots for calls.','What belongs by the window?','Compare a shared worktable and a reading corner in the same strip of daylight.','Please show the before and after floor plans at the same scale.'],
-['Northline Cycles','#78332f','City bicycles, repairs and group rides','Everyday commuters and first-time cyclists','Friendly workshop voice and real route details','Rohan Nair','City commuter range','Sunday rides','Book a test ride','Join the ride','Built for the weekday','Take the commuter model around our test loop and compare upright and flat handlebars.','The riverside loop','Join our Sunday group for a relaxed riverside ride. The route map includes our meeting point and rest stops.','Inside the workshop','Meet the mechanic who keeps our demo bikes ready for the next test ride.','Can you pin the route map in the first comment?'],
-['Framehouse Films','#30384a','Short brand films and product photography','Independent brands and creative directors','Use still frames, shot lists and production notes','Sara Khan','Product film reel','Studio bookings','View the reel','Request a shoot date','A product in motion','Our tabletop reel follows a ceramic cup from the first pour to the last lift. Watch the lighting change between shots.','Bring a brief to the studio','Tell us the product size, the final format and the feeling you want. We will suggest a shot list.','How we lit the opening shot','A white reflector brought the edge of the cup back into view. Compare both takes.','Please keep the behind-the-scenes cut under thirty seconds.'],
-['Root & Rain','#28575a','Indoor plant nursery and hands-on gardening workshops','Apartment residents and new plant owners','Approachable language with useful room examples','Neha Shah','Balcony garden','Potting workshops','Browse starter kits','Sign up for a workshop','A garden on one shelf','Our starter kit pairs three small pots with a narrow wooden tray. Measure your balcony shelf before choosing a size.','Repotting at the nursery','Bring a small houseplant to our potting bench. We will help you choose a container and demonstrate the process.','Meet our nursery team','See how we arrange plants by light levels so you can find a match for your room.','Could we add the tray dimensions to the caption?'],
-['Stacklane Cloud','#403d70','Project tracking software for distributed teams','Operations leads and product managers','Concise product walkthroughs with clear use cases','Kiran Roy','Release dashboard','Workflow demos','Try the dashboard','Book a demo','One screen for release day','Group tasks by owner and see which approvals are still pending before the release meeting.','A live handover demo','Watch a designer pass work to an engineer without losing the original brief. Bring a workflow you want to try.','A shorter weekly update','Filter by changes since Monday and share just the decisions that need attention.','Please show the approval filter before the release summary.']
+[
+  'Svadhyaya',
+  '#2f5241',
+  'A community space in Bangalore for bouldering, traditional Indian arts, learning, creativity, connection, and conscious living.',
+  'Conscious living seekers, Bangalore climbers, traditional Indian arts learners, and mindful community members',
+  'Mindful, grounded, community-first voice celebrating movement, traditional arts, and self-discovery',
+  'Svadhyaya Team',
+  'Community & Bouldering',
+  'Traditional Arts & Workshops',
+  'Book a session',
+  'Join a workshop',
+  'Journey to self on the climbing wall',
+  'Bouldering at Svadhyaya is about mindful movement, focus, and community. Drop in for an open climbing session in Bangalore this week.',
+  'Evening of traditional Indian arts',
+  'Step away from screens and immerse yourself in rhythm, craft, and conscious learning with our resident artists.',
+  'Inside the Svadhyaya community space',
+  'From morning movement sessions to weekend creative circles, discover a slower, more intentional rhythm in Bangalore.',
+  'Can we highlight weekend workshop timings and the registration link in the caption?',
+  'https://www.svadhyayaco.in/',
+  '@svadhyayaco'
+],
+[
+  'Shardas Stuti',
+  '#7a2e2e',
+  'Authentic handloom and heritage Indian sarees crafted by master weavers, celebrating timeless craftsmanship and heirloom elegance.',
+  'Heritage saree connoisseurs, brides-to-be, festive shoppers, and patrons of authentic Indian handloom artistry',
+  'Elegant, reverent, culturally rich voice highlighting weave heritage, master artisans, and timeless draping',
+  'Shardas Stuti Team',
+  'Heritage Weaves Collection',
+  'Bridal & Festive Drapes',
+  'Explore the collection',
+  'Book a private drape consult',
+  'Stories woven in pure silk',
+  'Every Shardas Stuti saree carries generations of loom mastery — handwoven with devotion for heirloom wardrobes.',
+  'From master weaver to your wardrobe',
+  'Take a closer look at the intricate zari border and handspun texture that make each heritage weave one of a kind.',
+  'Three timeless ways to drape for the festive season',
+  'Classic elegance meets modern grace. Save this styling guide for your upcoming celebration.',
+  'Please emphasize the authenticity of the handloom weave and link to shardasstuti.com.',
+  'https://www.shardasstuti.com/',
+  '@shardasstuti'
+],
+[
+  'Start Smart',
+  '#0f2b27',
+  'Results-driven marketing and technology studio helping purposeful brands grow sustainably through strategy and automation-first tech.',
+  'Founders, purposeful D2C & B2B brands, and growing businesses seeking marketing strategy and automation-first technology',
+  'Sharp, strategic, transparent voice focused on measurable growth, clarity, and automation-first execution',
+  'Shriram · shriram.hr@seenterprises.in',
+  'Strategy & Growth Systems',
+  'Automation-First Marketing',
+  'Book a strategy call',
+  'Explore our studio',
+  'Why purposeful brands win with systems, not guesswork',
+  'Consistent growth comes from pairing clear brand positioning with automation-first marketing workflows. Here is how Start Smart by SE builds it.',
+  'Behind our automation-first studio workflow',
+  'From AI-assisted content planning to direct multi-channel publishing and live performance scorecards — less busywork, more impact.',
+  'Three metrics every founder should review weekly',
+  'Track deliverables given vs. done, deadline adherence, and real engagement rate — not vanity numbers.',
+  'Let us share this across LinkedIn and Instagram with a CTA to seenterprises.in.',
+  'https://www.seenterprises.in/',
+  '@startsmartbyse'
+]
 ]
 function addSampleClients(products){
 let count=0
-sampleBusinesses.forEach(([name,color,value,audience,brand,contact,first,second,goal,goal2,t1,c1,t2,c2,t3,c3,question],i)=>{
-let key='agency-sample-'+i
+sampleBusinesses.forEach(([name,color,value,audience,brand,contact,first,second,goal,goal2,t1,c1,t2,c2,t3,c3,question,website,handle],i)=>{
+let key='real-client-'+i
 if(products.some(v=>v.sampleKey===key||v.name.trim().toLowerCase()===name.toLowerCase()))return
-let primary=[3,4,6,8].includes(i)?'LinkedIn':'Instagram',other=i%2?'YouTube':'Email'
-let owner=['Maya','Jay','Priya'][i%3],reviewer=['Alex','Sam','Anika'][i%3]
-let campaigns=[{name:first,channel:primary,goal,brief:c1,target:30+i*5},{name:second,channel:other,goal:goal2,brief:c2,target:20+i*3}]
+let primary=i===2?'LinkedIn':'Instagram',other=i===2?'Instagram':'YouTube'
+let owner=['Maya','Priya','Jay'][i%3],reviewer=['Shriram','Alex','Shriram'][i%3]
+let campaigns=[{name:first,channel:primary,goal,brief:c1,target:30+i*10},{name:second,channel:other,goal:goal2,brief:c2,target:20+i*5}]
 let launches=[
-[t1,c1,0,5,2,primary,'Carousel'],
-[t2,c2,1,i%2?1:3,4,other,other==='Email'?'Newsletter':'Video'],
-[t3,c3,0,[2,0,1][i%3],6,'Instagram','Reel'],
-[first+' preview',c1.split('. ')[0]+'. '+goal+'.',0,4,-2,primary,'Post'],
-[second+' invitation',c2.split('. ')[0]+'. '+goal2+'.',1,4,-6,other,other==='Email'?'Newsletter':'Video'],
-[t3+' · first look',c3,0,4,-11,'Instagram','Post']
+[t1,c1,0,5,1,primary,'Reel'],
+[t2,c2,1,3,3,other,'Carousel'],
+[t3,c3,0,1,5,'Instagram','Post'],
+[first+' · highlight',c1.split('. ')[0]+'. '+goal+'.',0,4,-2,primary,'Post'],
+[second+' · feature',c2.split('. ')[0]+'. '+goal2+'.',1,4,-5,other,'Reel']
 ]
-let posts=launches.slice(0,4+i%3).map(([title,copy,c,state,offset,channel,format],j)=>{
-let t={title,copy,c,state,date:day(offset),channel,format,label:campaigns[c].name,owner:j%2?reviewer:owner,time:['09:30','15:00','18:15'][j%3],sampleArt:true}
+let posts=launches.map(([title,copy,c,state,offset,channel,format],j)=>{
+let t={title,copy,c,state,date:day(offset),channel,format,label:campaigns[c].name,owner:j%2?reviewer:owner,time:['10:00','14:30','18:00'][j%3]}
 if(state===5)t.deadline=day(1)
-if(state===4){t.published=t.date;t.metrics=numbers({Reach:830+229*i+89*j,Impressions:1430+342*i+154*j,Likes:35+13*i+j,Comments:7+i+j,Shares:4+i+j,'New followers':7+i,'Website visits':38+i*9+j})}
+if(state===4){t.published=t.date;t.metrics=numbers({Reach:1250+340*i+120*j,Impressions:2100+480*i+190*j,Likes:64+18*i+7*j,Comments:11+3*i+j,Shares:8+2*i+j,'New followers':14+4*i,'Website visits':48+12*i+5*j})}
 return t})
-let leads=Array.from({length:12+4*i},(_,k)=>({name:'Sample enquiry '+(k+1),date:day(-((k*7+i)%27)),c:k%2,stage:[0,1,2,3,1,4,0,5][(k+i)%8],notes:''}))
-let client=normalize({name,color,value,audience,brand,contact,demo:true,sampleKey:key,campaigns,posts,leads,members:[{name:owner,role:'Designer'},{name:reviewer,role:'Manager'}],tasks:[{id:uid(),title:'Finalize '+first+' reel cut',owner,date:day(),priority:'P1',category:'priority',notes:'Urgent client review — deliver within 6 hours.',dueAt:new Date(Date.now()+6*3600000).toISOString(),done:false},{id:uid(),title:'Design '+second+' carousel slides',owner,date:day(),priority:'P2',category:'priority',notes:'24-hour turnaround for tomorrow’s schedule.',dueAt:new Date(Date.now()+24*3600000).toISOString(),done:false},{id:uid(),title:'Organize brand asset folder for '+name,owner:reviewer,date:day(2),priority:'P3',category:'generic',notes:'Standard 48-hour housekeeping task.',dueAt:new Date(Date.now()+48*3600000).toISOString(),done:false}],messages:[]})
-client.messages.push({id:uid(),user:'demo-'+i,author:contact,role:'Client',topic:posts[0].id,reply:'',text:question,at:new Date(Date.now()-(i+1)*3600000).toISOString()})
+let accounts=[
+  {id:uid(),channel:'Instagram',name:handle},
+  {id:uid(),channel:'Facebook',name:name},
+  {id:uid(),channel:'LinkedIn',name:name},
+  {id:uid(),channel:'WhatsApp',name:name+' Updates'}
+]
+let client=normalize({
+  name,
+  website,
+  color,
+  value,
+  audience,
+  brand,
+  contact,
+  demo:false,
+  sampleKey:key,
+  accounts,
+  campaigns,
+  posts,
+  leads:[],
+  members:[{name:'Shriram',role:'Manager'},{name:owner,role:'Designer'},{name:'Alex',role:'Creator'}],
+  tasks:[
+    {id:uid(),title:'Finalize '+first+' reel cut',owner,date:day(),priority:'P1',category:'priority',notes:'High-priority delivery within 6 hours.',dueAt:new Date(Date.now()+6*3600000).toISOString(),done:false},
+    {id:uid(),title:'Design '+second+' carousel creatives',owner,date:day(),priority:'P2',category:'priority',notes:'24-hour turnaround for upcoming schedule.',dueAt:new Date(Date.now()+24*3600000).toISOString(),done:false},
+    {id:uid(),title:'Update brand kit & hashtag bank for '+name,owner:'Alex',date:day(2),priority:'P3',category:'generic',notes:'48-hour standard update.',dueAt:new Date(Date.now()+48*3600000).toISOString(),done:false}
+  ],
+  messages:[]
+})
+client.messages.push({id:uid(),user:'client-'+i,author:contact,role:'Client',topic:posts[0].id,reply:'',text:question,at:new Date(Date.now()-(i+1)*3600000).toISOString()})
 products.push(client);count++
 })
 return count}

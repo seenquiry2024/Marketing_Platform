@@ -352,6 +352,10 @@ async function context() {
   }
 
   async function bootstrap() {
+    if (!db.clients.length) {
+      apply(db.clients, { name: env.ADMIN_NAME || "Shriram", role: "Admin" }, { op: "examples" });
+      await commit(db);
+    }
     if (db.clients.map(populateExamples).some(Boolean)) await commit(db);
     if (!db.users.length && env.ADMIN_PASSWORD) {
       check(
@@ -360,7 +364,8 @@ async function context() {
       );
       const salt = uid();
       db.users.push({
-        name: env.ADMIN_NAME || "Admin",
+        name: env.ADMIN_NAME || "Shriram",
+        email: env.FOUNDER_EMAIL || "shriram.hr@seenterprises.in",
         id: uid(),
         role: "Admin",
         salt,
@@ -465,9 +470,9 @@ async function context() {
         "Quick role login is disabled in production. Sign in with your workspace credentials.",
       );
       const presets = {
-        founder: { name: "Founder (Start Smart)", role: "Admin" },
+        founder: { name: "Shriram (Founder · Start Smart)", role: "Admin", email: env.FOUNDER_EMAIL || "shriram.hr@seenterprises.in" },
         team: { name: "Maya · Designer & Editor", role: "Creator" },
-        client: { name: "Nina · Client", role: "Client" },
+        client: { name: "Svadhyaya · Client", role: "Client" },
       };
       const target = presets[a.persona];
       check(target, "Select a valid role");
