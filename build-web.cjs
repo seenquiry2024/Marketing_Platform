@@ -17,7 +17,7 @@ const runtime = scripts
   )
   .replace(
     "function render(){",
-    "function render(){window.smartSignals?.(p?.signal,poll);",
+    "function render(){window.startSmartAuthed?.();window.smartSignals?.(p?.signal,poll);",
   )
   .replace(
     "let r=await api('conversation',a)",

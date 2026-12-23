@@ -266,9 +266,9 @@ async function generate({ payload, mediaSrc = "", isCampaignPlan = false, captio
     ? parsed.options
         .filter((o) => o && typeof o.copy === "string" && o.copy.trim())
         .map((o) => ({
-          style: String(o.style || "Suggested"),
-          copy: o.copy.trim(),
-          tags: String(o.tags || "").trim(),
+          style: sanitizeAiString(o.style || "Suggested", 80),
+          copy: sanitizeAiString(o.copy, 2400),
+          tags: sanitizeAiString(o.tags || "", 600),
         }))
     : [];
 
@@ -277,7 +277,7 @@ async function generate({ payload, mediaSrc = "", isCampaignPlan = false, captio
   }
 
   return {
-    analysis: String(parsed.analysis || "Analyzed post context and brand voice."),
+    analysis: sanitizeAiString(parsed.analysis || "Analyzed post context and brand voice.", 1000),
     options,
     analyzedVisual: Boolean(image),
     captionSource,
@@ -390,12 +390,15 @@ async function structureMOM({ transcript = "", audioSrc = "", clientName = "", d
   };
 
   return {
-    title: String(parsed.title || `${clientName || "Client"} MOM · ${date}`).trim(),
-    attendees: Array.isArray(parsed.attendees)
-      ? parsed.attendees.filter(Boolean).join(", ")
-      : String(parsed.attendees || "").trim(),
-    summary: toText(parsed.summary, false),
-    actions: toText(parsed.actions, true),
+    title: sanitizeAiString(parsed.title || `${clientName || "Client"} MOM · ${date}`, 160),
+    attendees: sanitizeAiString(
+      Array.isArray(parsed.attendees)
+        ? parsed.attendees.filter(Boolean).join(", ")
+        : String(parsed.attendees || ""),
+      400,
+    ),
+    summary: sanitizeAiString(toText(parsed.summary, false), 4000),
+    actions: sanitizeAiString(toText(parsed.actions, true), 4000),
     provider: info.provider,
     model: info.model,
   };
@@ -496,13 +499,24 @@ async function recommendContentIdeas({
     parsed = JSON.parse(data.choices?.[0]?.message?.content || "{}");
   }
 
-  const ideas = Array.isArray(parsed.ideas) ? parsed.ideas.slice(0, 6) : [];
+  const ideas = Array.isArray(parsed.ideas)
+    ? parsed.ideas.slice(0, 6).map((x) => ({
+        title: sanitizeAiString(x?.title, 160),
+        channel: sanitizeAiString(x?.channel, 40),
+        format: sanitizeAiString(x?.format, 40),
+        hook: sanitizeAiString(x?.hook, 1200),
+        tags: sanitizeAiString(x?.tags, 400),
+        direction: sanitizeAiString(x?.direction, 500),
+        why: sanitizeAiString(x?.why, 500),
+      }))
+    : [];
   return {
-    reply: String(
+    reply: sanitizeAiString(
       parsed.reply ||
         parsed.historyInsights ||
         "Here are tailored content recommendations based on your client's history.",
-    ).trim(),
+      3000,
+    ),
     ideas,
     provider: info.provider,
     model: info.model,

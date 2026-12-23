@@ -1,5 +1,6 @@
 const { MongoClient, Binary } = require("mongodb");
 const { createHash } = require("node:crypto");
+const cloudinary = require("./cloudinary");
 const {
   S3Client,
   PutObjectCommand,
@@ -116,14 +117,25 @@ const digest = (s) => createHash("sha256").update(s).digest("hex");
 const toAccount = ({ _id, ...rest }) => ({ id: _id, ...rest });
 
 async function media(brand, writing) {
+  const folder = `start-smart/${brand.id || "workspace"}`;
   async function convert(value) {
-    if (!value) return value;
+    if (!value || typeof value !== "string") return value;
+    if (/^https?:\/\//i.test(value)) return value;
     if (!writing) {
       return value.startsWith("blob:")
         ? (await get(value.slice(5))).toString()
         : value;
     }
     const key = digest(value);
+    if (cloudinary.isConfigured() && value.startsWith("data:")) {
+      try {
+        const uploaded = await cloudinary.uploadDataUrl(value, {
+          folder,
+          publicId: key.slice(0, 24),
+        });
+        return uploaded.url;
+      } catch {}
+    }
     await put(key, Buffer.from(value));
     return "blob:" + key;
   }

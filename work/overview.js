@@ -61,17 +61,52 @@ let activeCampaigns=p.campaigns.map(c=>'<div class="entry" style="cursor:default
 return banner+kpis+'<div class="worktop">'+card('Needs your sign-off',signOffRows||empty('You are all caught up! No deliverables waiting for approval.'),view(3,'All approvals'))+card('Recent agency messages',msgs||empty('No messages yet. Start a conversation in the Client Portal.'),view(12,'Open chat'))+'</div>'+card('Active campaigns',activeCampaigns||empty('Your agency will share active campaigns here.'),view(2,'Content calendar'))
 }
 
+let overviewCalCursor=day()
+function shiftOverviewCal(months){
+let d=new Date(overviewCalCursor+'T12:00')
+overviewCalCursor=months===0?day():iso(new Date(d.getFullYear(),d.getMonth()+months,1))
+render()}
+function miniContentCalendar(){
+let d=new Date(overviewCalCursor+'T12:00')
+let year=d.getFullYear(),month=d.getMonth()
+let monthLabel=d.toLocaleDateString('en-US',{month:'long',year:'numeric'})
+let firstDay=new Date(year,month,1)
+let startOffset=(firstDay.getDay()+6)%7
+let gridStart=new Date(year,month,1-startOffset)
+let todayStr=day()
+let byDate=new Map()
+for(let i=0;i<p.posts.length;i++){
+let t=p.posts[i]
+let k=t.date
+if(!byDate.has(k))byDate.set(k,[])
+byDate.get(k).push({t,i})
+}
+let navBar='<div class="gcal-bar between wrap"><div class="row" style="gap:6px"><button type="button" class="gcal-nav" onclick="shiftOverviewCal(-1)" aria-label="Previous month">'+icon('chevron-left')+'</button><button type="button" class="gcal-nav" onclick="shiftOverviewCal(1)" aria-label="Next month">'+icon('chevron-right')+'</button><b class="gcal-month">'+esc(monthLabel)+'</b></div><button type="button" class="gcal-today" onclick="shiftOverviewCal(0)">Today</button></div>'
+let headers='<div class="gcal-head">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>'<span>'+w+'</span>').join('')+'</div>'
+let cells=''
+for(let k=0;k<35;k++){
+let cur=new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+k)
+let key=iso(cur)
+let inMonth=cur.getMonth()===month
+let isToday=key===todayStr
+let items=(byDate.get(key)||[]).sort((a,b)=>(a.t.time||'').localeCompare(b.t.time||''))
+let chips=items.slice(0,3).map(({t,i})=>{
+let tone=t.state===4?'ev-live':(t.state===3||t.state===2||t.state===8)?'ev-sched':(t.state===1||t.state===5||t.state===9)?'ev-review':'ev-draft'
+return '<button type="button" class="gcal-ev '+tone+'" onclick="event.stopPropagation();post('+i+')" title="'+esc(t.title+' · '+t.channel+' · '+t.time)+'"><span class="gcal-time">'+esc(t.time||'')+'</span><span class="gcal-ev-title">'+esc(t.title)+'</span></button>'
+}).join('')+(items.length>3?'<span class="gcal-more">+'+(items.length-3)+' more</span>':'')
+cells+='<div class="gcal-cell'+(inMonth?'':' gcal-out')+(isToday?' gcal-is-today':'')+'" onclick="if(!guest())post(-1,&quot;'+key+'&quot;)"><div class="gcal-num"><span>'+cur.getDate()+'</span></div><div class="gcal-evs">'+chips+'</div></div>'
+}
+return '<div class="gcal">'+navBar+headers+'<div class="gcal-grid">'+cells+'</div></div>'}
+
 function standardOverview(){
-let next=p.posts.filter(t=>t.state!==4).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5)
 let total=p.posts.length,live=p.posts.filter(t=>t.state===4).length
-let rows=next.map(t=>'<div class="upcoming"><div class="when"><small>'+date(t.date).split(' ')[0]+'</small><b>'+new Date(t.date+'T12:00').getDate()+'</b></div>'+btn('<b>'+esc(t.title)+'</b><small>'+network(t.channel)+' '+esc(t.channel)+' · '+esc(t.format)+' · '+esc(t.time)+'</small>','post('+p.posts.indexOf(t)+')','name-link')+status(t)+btn(icon('message-square')+'<span class="sr">Discuss '+esc(t.title)+'</span>','discuss(&quot;'+t.id+'&quot;)','bare')+'</div>').join('')
 let groups=[['In production',[0,6],2],['Internal review',[1],3],['Client approval',[5],12],['Approved',[2],8],['Scheduled',[3,8],8],['Published',[4],8],['Delivery issue',[7],8]]
 let counts=groups.map(([name,s,idx],i)=>{let n=p.posts.filter(t=>s.includes(t.state)).length;return !n&&i===6?'':btn('<span class="status stage'+s[0]+'">'+name+'</span><b>'+n+'</b>',idx===12?'resetPortal();group=&quot;Approval&quot;;go(12)':'go('+idx+')','count')}).join('')
 let summary='<div class="between overview-total"><span>'+live+' of '+total+' published</span><b>'+(total?Math.round(100*live/total)+'%':'')+'</b></div><progress max="'+(total||1)+'" value="'+live+'"></progress>'+counts
 let leads=p.leads.filter(l=>l.date>=day(1-period)&&l.date<=day())
 let key=['Total leads','Qualified','Demos booked','Deals won'].map((k,i)=>'<div><span>'+k+'</span><b>'+(i?leads.filter(t=>t.stage===[0,2,3,4][i]).length:leads.length)+'</b></div>').join('')
 let range='<select aria-label="Reporting period" onchange="period=+this.value;render()">'+[7,14,21].map(n=>'<option value="'+n+'" '+(period===n?'selected':'')+'>Last '+n+' days</option>').join('')+'</select>'
-return '<div class="worktop">'+card('Upcoming content',rows||empty('No upcoming posts. Create a campaign to start planning.'),view(2,'Calendar'))+card('Production status',summary,view(12,'Client portal'))+'</div>'+card('Lead activity','<div class="numbers">'+key+'</div><div class="legend row"><i></i>Current period <i></i>Previous period</div>'+'<div id="trend"></div>',range)+card('Campaign performance',campaigns(),view(1))
+return '<div class="worktop">'+card('Upcoming content',miniContentCalendar(),view(2,'Full planner'))+card('Production status',summary,view(12,'Client portal'))+'</div>'+card('Lead activity','<div class="numbers">'+key+'</div><div class="legend row"><i></i>Current period <i></i>Previous period</div>'+'<div id="trend"></div>',range)+card('Campaign performance',campaigns(),view(1))
 }
 
 function home(){

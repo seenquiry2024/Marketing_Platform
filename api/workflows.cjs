@@ -3,6 +3,7 @@ const { get, put, openWorkspace } = require("./store");
 const publishers = require("./publishers");
 const ai = require("./ai");
 const mailer = require("./mailer");
+const cloudinary = require("./cloudinary");
 const { encryptSecret } = require("./crypto");
 const {
   populateExamples,
@@ -48,9 +49,11 @@ async function context() {
       connected: publishers.accountConnected({ channel, apiTarget, apiExtra, ...rest }),
     }));
   }
+  const canAccess = (u, cid) =>
+    u.role === "Admin" || (u.role === "Creator" && !u.client) || u.client === cid;
   function visible(u) {
     let clients = db.clients
-      .filter((p) => u.role === "Admin" || p.id === u.client)
+      .filter((p) => canAccess(u, p.id))
       .map((p) => ({ ...p, accounts: sanitizeAccounts(p.accounts) }));
     if (u.role === "Client")
       clients = clients.map((p) => {
@@ -90,6 +93,17 @@ async function context() {
           demo: p.demo,
           name: p.name,
           logo: p.logo,
+          color: p.color || "",
+          brand: p.brand || "",
+          brandKit: p.brandKit
+            ? {
+                palette: p.brandKit.palette || [],
+                voice: p.brandKit.voice || "",
+                typography: p.brandKit.typography || "",
+                hashtags: p.brandKit.hashtags || "",
+                pillars: p.brandKit.pillars || [],
+              }
+            : null,
           progress,
           posts: posts.map((t) => ({
             ...t,
@@ -107,8 +121,10 @@ async function context() {
           })),
           messages: p.messages || [],
           reports: p.reports,
-          assets: p.assets.filter((v) =>
-            posts.some((t) => t.asset === v.id || t.gallery?.includes(v.id)),
+          assets: p.assets.filter(
+            (v) =>
+              v.brandAsset ||
+              posts.some((t) => t.asset === v.id || t.gallery?.includes(v.id)),
           ),
           tasks: [],
           accounts: p.accounts.map(({ id, channel, name, connected }) => ({
@@ -125,19 +141,21 @@ async function context() {
     return {
       products: clients,
       rev: db.rev,
-      user: { name: u.name, role: u.role, id: u.id },
+      user: { name: u.name, role: u.role, id: u.id, avatar: u.avatar || "" },
       users:
         u.role === "Admin"
-          ? db.users.map(({ name, role, client, id }) => ({
+          ? db.users.map(({ name, role, client, id, avatar }) => ({
               name,
               role,
               client,
               id,
+              avatar: avatar || "",
             }))
           : [],
       ai: ai.status().enabled,
       aiInfo: ai.status(),
       mailerInfo: mailer.mailerStatus(),
+      cloudinary: cloudinary.isConfigured(),
       inboxHook: !!env.SMART_INBOX_URL,
       hook: !!hook || publishers.anyConnected(),
       meta: publishers.status(),
@@ -714,7 +732,7 @@ async function context() {
     if (!u) return send(401, { error: "Sign in again" });
     if (route === "/conversation") {
       let p = db.clients.find((v) => v.id === a.client);
-      check(p && (u.role === "Admin" || u.client === p.id));
+      check(p && canAccess(u, p.id));
       let messages = (p.messages ??= []);
       if (a.send) {
         let text = clean(a.text),
@@ -774,7 +792,7 @@ async function context() {
     if (route === "/report") {
       let p = db.clients.find((v) => v.id === a.client);
       check(
-        (u.role === "Admin" || u.client === a.client) &&
+        canAccess(u, a.client) &&
           p.reports.some((v) => v.filename === a.filename),
       );
       return send(200, await get(a.filename), "application/pdf");
@@ -786,7 +804,7 @@ async function context() {
         p &&
           t &&
           u.role !== "Client" &&
-          (u.role === "Admin" || u.client === p.id) &&
+          canAccess(u, p.id) &&
           [0, 6].includes(t.state),
         "Only team members can edit a draft together.",
       );
@@ -945,7 +963,7 @@ async function context() {
         "AI Content Recommendations are available for Founder and Creative Team only.",
       );
       const p = db.clients.find(
-        (v) => v.id === a.client && (u.role === "Admin" || u.client === v.id),
+        (v) => v.id === a.client && canAccess(u, v.id),
       );
       check(p, "Select a valid client workspace.");
       const byChannel = {};
@@ -1030,7 +1048,7 @@ async function context() {
         "AI Content Recommendations are available for Founder and Creative Team only.",
       );
       const p = db.clients.find(
-        (v) => v.id === a.client && (u.role === "Admin" || u.client === v.id),
+        (v) => v.id === a.client && canAccess(u, v.id),
       );
       check(p, "Select a valid client workspace.");
       const next = structuredClone(db);
@@ -1048,7 +1066,7 @@ async function context() {
         "AI Content Recommendations are available for Founder and Creative Team only.",
       );
       const p = db.clients.find(
-        (v) => v.id === a.client && (u.role === "Admin" || u.client === v.id),
+        (v) => v.id === a.client && canAccess(u, v.id),
       );
       check(p, "Select a valid client workspace.");
       const messages = Array.isArray(a.messages) && a.messages.length
@@ -1084,7 +1102,7 @@ async function context() {
         "AI Content Recommendations are available for Founder and Creative Team only.",
       );
       const p = db.clients.find(
-        (v) => v.id === a.client && (u.role === "Admin" || u.client === v.id),
+        (v) => v.id === a.client && canAccess(u, v.id),
       );
       check(p, "Select a valid client workspace.");
       const saved = (p.savedAiChats || []).find((s) => s.id === a.id);
@@ -1104,7 +1122,7 @@ async function context() {
         "AI Content Recommendations are available for Founder and Creative Team only.",
       );
       const p = db.clients.find(
-        (v) => v.id === a.client && (u.role === "Admin" || u.client === v.id),
+        (v) => v.id === a.client && canAccess(u, v.id),
       );
       check(p, "Select a valid client workspace.");
       const next = structuredClone(db);
@@ -1122,7 +1140,7 @@ async function context() {
       check(u.role !== "Client");
       const client = a.client
         ? db.clients.find(
-            (v) => v.id === a.client && (u.role === "Admin" || u.client === v.id),
+            (v) => v.id === a.client && canAccess(u, v.id),
           )
         : null;
       const transcript = clean(a.transcript);
@@ -1198,7 +1216,7 @@ async function context() {
         "Only Founder and Creative Team can email meeting minutes.",
       );
       const p = db.clients.find(
-        (v) => v.id === a.client && (u.role === "Admin" || u.client === v.id),
+        (v) => v.id === a.client && canAccess(u, v.id),
       );
       check(p, "Select a valid client workspace.");
       const to = clean(a.to);
@@ -1252,7 +1270,7 @@ async function context() {
         "Only Founder and Creative Team can email client performance reports.",
       );
       const p = db.clients.find(
-        (v) => v.id === a.client && (u.role === "Admin" || u.client === v.id),
+        (v) => v.id === a.client && canAccess(u, v.id),
       );
       check(p, "Select a valid client workspace.");
       const to = clean(a.to);
@@ -1282,10 +1300,61 @@ async function context() {
       return send(200, { ...sent, filename });
     }
 
+    if (route === "/client-brand-kit") {
+      const p = db.clients.find((v) => v.id === a.client && canAccess(u, v.id));
+      check(p, "Select a valid client workspace.");
+      const next = structuredClone(db);
+      const target = next.clients.find((v) => v.id === p.id);
+      if (target) {
+        if (a.logo && typeof a.logo === "string") {
+          check(
+            /^data:image\/(png|jpeg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(a.logo) &&
+              a.logo.length < 2200000,
+            "Upload a PNG, JPG, or WebP logo up to 1.5 MB.",
+          );
+          target.logo = a.logo;
+        }
+        if (a.assetSrc && typeof a.assetSrc === "string") {
+          check(
+            /^data:(image\/(png|jpeg|webp|gif)|application\/pdf|video\/(mp4|webm));base64,[a-zA-Z0-9+/=]+$/.test(
+              a.assetSrc,
+            ) && a.assetSrc.length < 12000000,
+            "Upload an image, PDF, or MP4/WebM up to 8 MB.",
+          );
+          target.assets ??= [];
+          target.assets.push({
+            id: uid(),
+            name: clean(a.assetName) || "Brand asset",
+            src: a.assetSrc,
+            brandAsset: true,
+          });
+        }
+        if (typeof a.color === "string" && /^#[0-9a-fA-F]{3,6}$/.test(a.color.trim())) {
+          target.color = a.color.trim();
+        }
+        if (typeof a.brand === "string" && a.brand.trim()) {
+          target.brand = clean(a.brand);
+        }
+        target.brandKit = target.brandKit || {};
+        if (typeof a.voice === "string") target.brandKit.voice = clean(a.voice);
+        if (typeof a.typography === "string") target.brandKit.typography = clean(a.typography);
+        if (typeof a.hashtags === "string") target.brandKit.hashtags = clean(a.hashtags);
+        if (Array.isArray(a.palette)) {
+          const cleanPal = a.palette
+            .filter((c) => c && /^#[0-9a-fA-F]{3,6}$/.test(String(c.hex || "")))
+            .slice(0, 6)
+            .map((c) => ({ name: clean(c.name) || "Color", hex: String(c.hex) }));
+          if (cleanPal.length) target.brandKit.palette = cleanPal;
+        }
+        await commit(next);
+      }
+      return send(200, visible(u));
+    }
+
     if (route === "/brand-kit-analyze") {
       check(u.role !== "Client", "Clients cannot run brand kit analysis.");
       const p = db.clients.find(
-        (v) => v.id === a.client && (u.role === "Admin" || u.client === v.id),
+        (v) => v.id === a.client && canAccess(u, v.id),
       );
       check(p, "Select a valid client workspace.");
       const siteUrl = clean(a.website) || clean(p.website);
@@ -1309,7 +1378,7 @@ async function context() {
     if (route === "/brand-kit-apply") {
       check(u.role !== "Client", "Clients cannot modify brand profiles.");
       const p = db.clients.find(
-        (v) => v.id === a.client && (u.role === "Admin" || u.client === v.id),
+        (v) => v.id === a.client && canAccess(u, v.id),
       );
       check(p && p.brandKit, "Analyze a website in Brand Kit first.");
       const next = structuredClone(db);
@@ -1330,7 +1399,7 @@ async function context() {
       check(u.role !== "Client" && input.length < 24000);
       const client = a.client
         ? db.clients.find(
-            (v) => v.id === a.client && (u.role === "Admin" || u.client === v.id),
+            (v) => v.id === a.client && canAccess(u, v.id),
           )
         : null;
       const captionSource = ["website", "post", "both"].includes(a.captionSource)
@@ -1538,6 +1607,29 @@ async function context() {
       }
       await commit(db);
       return send(200, visible(u));
+    }
+
+    if (route === "/profile-avatar") {
+      const target = db.users.find((x) => x.id === u.id);
+      check(target, "Account not found.");
+      const raw = String(a.avatar || "");
+      check(
+        /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(raw) &&
+          raw.length <= 2.2 * 1024 * 1024,
+        "Upload a PNG, JPG, WebP, or GIF image up to 1.5 MB.",
+      );
+      let finalUrl = raw;
+      if (cloudinary.isConfigured()) {
+        const uploaded = await cloudinary.uploadDataUrl(raw, {
+          folder: "start-smart/avatars",
+          publicId: "user-" + String(u.id).replace(/[^a-zA-Z0-9_-]/g, ""),
+        });
+        finalUrl = uploaded.url;
+      }
+      target.avatar = finalUrl;
+      u.avatar = finalUrl;
+      await commit(db);
+      return send(200, visible(target));
     }
 
     check(route === "/action", `Unknown route ${route}. Restart npm run dev to load new routes.`);

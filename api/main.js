@@ -87,7 +87,7 @@ function setSecurityHeaders(res, isLocal) {
     "Permissions-Policy":
       "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)",
     "Content-Security-Policy":
-      "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+      "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://res.cloudinary.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
     ...(!isLocal
       ? { "Strict-Transport-Security": "max-age=31536000; includeSubDomains" }
       : {}),
@@ -236,7 +236,9 @@ async function dispatch(route, req, res) {
       if (
         !user ||
         !client ||
-        (user.role !== "Admin" && user.client !== client._id)
+        (user.role !== "Admin" &&
+          !(user.role === "Creator" && !user.client) &&
+          user.client !== client._id)
       ) {
         return res.status(403).json({ error: "Action not permitted" });
       }
@@ -291,15 +293,36 @@ async function dispatch(route, req, res) {
   }
 }
 
+function stripUnsafeKeys(value, depth = 0) {
+  if (!value || typeof value !== "object" || depth > 12) return value;
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) stripUnsafeKeys(value[i], depth + 1);
+    return value;
+  }
+  for (const key of Object.keys(value)) {
+    if (key === "__proto__" || key === "constructor" || key === "prototype") {
+      delete value[key];
+      continue;
+    }
+    stripUnsafeKeys(value[key], depth + 1);
+  }
+  return value;
+}
+
 async function start() {
   await connect();
   const app = express();
   app.disable("x-powered-by");
+  if (!local) app.set("trust proxy", 1);
   app.use((_req, res, next) => {
     setSecurityHeaders(res, local);
     next();
   });
   app.use(express.json({ limit: "14mb" }));
+  app.use((req, _res, next) => {
+    if (req.body && typeof req.body === "object") stripUnsafeKeys(req.body);
+    next();
+  });
 
   app.get("/health", async (_req, res) => {
     try {

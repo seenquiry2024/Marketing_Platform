@@ -43,6 +43,8 @@
     { "source": "/content-ideas-delete-saved", "destination": "https://marketing-platform-uza8.onrender.com/content-ideas-delete-saved" },
     { "source": "/brand-kit-analyze", "destination": "https://marketing-platform-uza8.onrender.com/brand-kit-analyze" },
     { "source": "/brand-kit-apply", "destination": "https://marketing-platform-uza8.onrender.com/brand-kit-apply" },
+    { "source": "/client-brand-kit", "destination": "https://marketing-platform-uza8.onrender.com/client-brand-kit" },
+    { "source": "/profile-avatar", "destination": "https://marketing-platform-uza8.onrender.com/profile-avatar" },
     { "source": "/dpdp-export", "destination": "https://marketing-platform-uza8.onrender.com/dpdp-export" },
     { "source": "/dpdp-erase", "destination": "https://marketing-platform-uza8.onrender.com/dpdp-erase" }
   ]

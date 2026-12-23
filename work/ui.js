@@ -80,10 +80,10 @@ modal('Reminders',postsList(reminders())+p.tasks.filter(t=>!t.done&&t.date<=day(
 function render(){
 recordPage()
 let {pos,changed}=keepPlace();let navScroll=$('aside nav')?.clientHeight?$('aside nav').scrollTop:lastNavTop
-let nav=guest()?[0,12,3,2,9]:creator()?[0,15,2,7,10,9,3,12,13]:!p?[0,5,6]:admin()?[0,11,5,15,1,2,12,7,3,8,13,14,9,4,10,6]:[0,2,12,1,7,3,8,13,14,9,4,10,6]
+let nav=guest()?[0,12,7,3,2,9]:creator()?[0,15,2,7,10,9,3,12,13]:!p?[0,5,6]:admin()?[0,11,5,15,1,2,12,7,3,8,13,14,9,4,10,6]:[0,2,12,1,7,3,8,13,14,9,4,10,6]
 let count=p?.posts.filter(x=>[1,9,5].includes(x.state)).length
 $('aside').id='sidePanel'
-let sideMarkup='<div class="navhead">'+brand+'<button type="button" id="closeSide" title="Close sidebar" aria-label="Close sidebar" aria-controls="sidePanel" onclick="sidebarToggle(false)">'+icon('panel-left-close')+'</button></div><nav>'+nav.map(i=>(i===11&&!admin()?channelLinks()+'<small>Agency</small>':i===1&&!guest()?'<small>Marketing</small>':i===10&&admin()?channelLinks()+'<small>Operations</small>':'')+btn(icon(icons[i])+(i===0?dashboardTitle():pages[i])+(i===12?'<span class="msg-count"></span>':'')+(i===3&&count?'<span class="badge">'+count+'</span>':''),'go('+i+')',page===i?'active':'')).join('')+'</nav><div class="spacer"></div><div class="profile row"><div class="avatar">'+esc(db.user.name[0])+'</div><div class="grow"><b>'+esc(db.user.name)+'</b><small>'+(server?roleLabel():'Local workspace')+'</small></div>'+(server?btn(icon('log-out')+'<span class="sr">Sign out</span>','logout()','bare'):'')+'</div>'
+let sideMarkup='<div class="navhead">'+brand+'<button type="button" id="closeSide" title="Close sidebar" aria-label="Close sidebar" aria-controls="sidePanel" onclick="sidebarToggle(false)">'+icon('panel-left-close')+'</button></div><nav>'+nav.map(i=>(i===11&&!admin()?channelLinks()+'<small>Agency</small>':i===1&&!guest()?'<small>Marketing</small>':i===10&&admin()?channelLinks()+'<small>Operations</small>':'')+btn(icon(icons[i])+(i===0?dashboardTitle():pages[i])+(i===12?'<span class="msg-count"></span>':'')+(i===3&&count?'<span class="badge">'+count+'</span>':''),'go('+i+')',page===i?'active':'')).join('')+'</nav><div class="spacer"></div><div class="profile row"><button type="button" class="avatar" onclick="uploadProfileAvatar()" title="Update profile photo" style="padding:0;overflow:hidden;cursor:pointer">'+(db.user.avatar?'<img src="'+esc(db.user.avatar)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block">':esc(db.user.name[0]))+'</button><div class="grow"><b>'+esc(db.user.name)+'</b><small>'+(server?roleLabel():'Local workspace')+'</small></div>'+(server?btn(icon('log-out')+'<span class="sr">Sign out</span>','logout()','bare'):'')+'</div>'
 updateShell(sideMarkup,'aside');$('aside nav').onscroll=e=>{if(e.target.isConnected)lastNavTop=e.target.scrollTop};let n=p?reminders().length+p.tasks.filter(t=>!t.done&&t.date<=day()).length:0
 let clientHead=p?(db.products.length>1?clientPicker():'<div class="row" style="gap:9px">'+clientLogo(p)+'<b>'+esc(p.name)+'</b></div>'):''
 let themeBtn='<button id="themeToggle" type="button" class="bare theme-toggle" title="'+(isDark()?'Switch to light mode':'Switch to dark mode')+'" aria-label="'+(isDark()?'Switch to light mode':'Switch to dark mode')+'" onclick="toggleTheme()">'+icon(isDark()?'sun':'moon')+'<span class="sr">Toggle theme</span></button>'
@@ -98,7 +98,7 @@ badge();syncNav();if($('aside nav').scrollTop!==navScroll)$('aside nav').scrollT
 async function logout(){try{for(let k of Object.keys(sessionStorage))if(k.startsWith('smartTaskBrief'))sessionStorage.removeItem(k)}catch{}await api('logout',{});location.reload()}
 function postsList(list,short=false){return list.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time)).slice(0,short?4:undefined).map(x=>{
 let a=p.assets.find(v=>v.id===x.asset)
-return btn((a?.src.startsWith('data:image')?'<img class="thumb" src="'+a.src+'">':network(x.channel))+'<span class="grow"><b>'+esc(x.title)+'</b><small>'+esc(x.channel)+' · '+date(x.date)+(short?'':' · '+esc(x.time)+' · '+esc(x.owner||'Unassigned')+(x.auto?' · Auto':'')+(x.syncError?' · Metrics sync failed':'')+(x.notifyError?' · Reminder failed':'')+(x.state===3&&due(x)?' · Due now':''))+'</small></span>' +status(x),'post('+p.posts.indexOf(x)+')','entry')}).join('')||empty('No posts in this group.')}
+return btn((a?.src&&(a.src.startsWith('data:image')||/^https:\/\/res\.cloudinary\.com\/.+\/image\/upload\//.test(a.src))?'<img class="thumb" src="'+esc(a.src)+'">':network(x.channel))+'<span class="grow"><b>'+esc(x.title)+'</b><small>'+esc(x.channel)+' · '+date(x.date)+(short?'':' · '+esc(x.time)+' · '+esc(x.owner||'Unassigned')+(x.auto?' · Auto':'')+(x.syncError?' · Metrics sync failed':'')+(x.notifyError?' · Reminder failed':'')+(x.state===3&&due(x)?' · Due now':''))+'</small></span>' +status(x),'post('+p.posts.indexOf(x)+')','entry')}).join('')||empty('No posts in this group.')}
 function posts(){return postsList(p.posts.filter(x=>x.state!==4),true)}
 function clients(){
 let available=sampleBusinesses.filter(([name],i)=>!db.products.some(v=>v.sampleKey==='real-client-'+i||v.name.trim().toLowerCase()===name.toLowerCase())).length
@@ -156,7 +156,44 @@ function fileData(file,max=8){check(file.size<=max*1024*1024,'Maximum size is '+
 function product(i=-1){let x=db.products[i]||{}
 modal(i<0?'New client':'Edit client',field('Client or product name','name',x.name)+optional('Website URL (for AI captions & hashtags)','website',x.website,'url')+field('Target audience','audience',x.audience)+field('Product and customer problem','value',x.value,'area')+optional('Contact','contact',x.contact)+optional('Brand voice and guidelines','brand',x.brand,'area')+duo(field('Brand colour','color',x.color||'#353536','color'),'<label>Logo · 1 MB<input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>')+optional('Competitors and positioning notes','competitors',x.competitors,'area'),async d=>{if(d.image.size)d.logo=await fileData(d.image,1);delete d.image;await act('profile',d,x.id,5,-1)})}
 function upload(){modal('Upload creative','<label>Image or video · up to 8 MB<input name="file" type="file" required accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm"></label>'+optional('Display name','name'),async d=>act('asset',{name:d.name||d.file.name,src:await fileData(d.file)}))}
-function media(a){return !a?'':a.src.startsWith('data:video')?'<video preload="metadata" controls src="'+a.src+'"></video>':'<img loading="lazy" decoding="async" class="preview" alt="'+esc(a.name)+'" src="'+a.src+'">'}
+function uploadProfileAvatar(){
+if(!server)return
+modal('Profile photo · '+esc(db.user.name),'<label>Upload profile picture (PNG / JPG / WebP · up to 1.5 MB)<input type="file" name="file" required accept="image/png,image/jpeg,image/webp,image/gif"></label>',async d=>{
+let avatar=await fileData(d.file,1.5)
+db=await api('profile-avatar',{avatar})
+p=db.products.find(v=>v.id===p?.id)||db.products[0]
+dlg.close()
+if($('#notice'))$('#notice').textContent='Profile photo updated.'
+render()},'Save photo')}
+function media(a){if(!a||!a.src)return '';let s=a.src;if(s.startsWith('data:video')||/\.(mp4|webm)(\?|$)/i.test(s)||s.includes('/video/upload/'))return '<video preload="metadata" controls src="'+esc(s)+'"></video>';if(s.startsWith('data:application/pdf')||/\.pdf(\?|$)/i.test(s)||s.includes('/raw/upload/'))return '<div class="stat" style="align-items:center;justify-content:center;min-height:110px;text-align:center"><a href="'+esc(s)+'" target="_blank" rel="noopener" download="'+esc(a.name||'brand-guide.pdf')+'" class="link">Open / Download PDF ↗</a></div>';return '<img loading="lazy" decoding="async" class="preview" alt="'+esc(a.name)+'" src="'+esc(s)+'">'}
+function clientBrandKitModal(){
+let bk=p.brandKit||{}
+let c1=bk.palette?.[0]?.hex||p.color||'#7a2e2e'
+let c2=bk.palette?.[1]?.hex||'#c8a45d'
+let c3=bk.palette?.[2]?.hex||'#f5f1ea'
+modal('Update Brand Kit · '+esc(p.name),
+'<label>Upload Brand Logo (PNG / JPG / WebP · up to 1.5 MB)<input type="file" name="logoFile" accept="image/png,image/jpeg,image/webp,image/gif"></label>'+
+'<div class="duo">'+field('Primary color','c1',c1,'color')+field('Secondary color','c2',c2,'color')+'</div>'+
+optional('Accent / surface color','c3',c3,'color')+
+optional('Brand voice & guidelines','voice',bk.voice||p.brand||'','area')+
+optional('Typography / visual style','typography',bk.typography||'')+
+optional('Brand hashtags','hashtags',bk.hashtags||''),
+async d=>{
+let payload={client:p.id,color:d.c1,voice:d.voice,brand:d.voice,typography:d.typography,hashtags:d.hashtags,palette:[{name:'Primary',hex:d.c1},{name:'Secondary',hex:d.c2},{name:'Surface',hex:d.c3||'#f5f1ea'}]}
+if(d.logoFile?.size)payload.logo=await fileData(d.logoFile,1.5)
+db=await api('client-brand-kit',payload)
+p=db.products.find(v=>v.id===p.id)||db.products[0]
+dlg.close()
+if($('#notice'))$('#notice').textContent='Brand kit updated.'
+render()},'Save Brand Kit')}
+function clientUploadBrandAsset(){
+modal('Add logo or brand asset','<label>Logo, image, PDF guide, or video (up to 8 MB)<input name="file" type="file" required accept="image/jpeg,image/png,image/gif,image/webp,application/pdf,video/mp4,video/webm"></label>'+optional('Asset name','name'),async d=>{
+let src=await fileData(d.file,8)
+db=await api('client-brand-kit',{client:p.id,assetName:d.name||d.file.name,assetSrc:src})
+p=db.products.find(v=>v.id===p.id)||db.products[0]
+dlg.close()
+if($('#notice'))$('#notice').textContent='Brand asset uploaded.'
+render()},'Upload asset')}
 let brandKitBusy=false
 async function analyzeBrandWebsite(){
 if(brandKitBusy||!p)return
@@ -201,9 +238,22 @@ function copyHex(hex){
 navigator.clipboard?.writeText(hex).then(()=>{if($('#notice'))$('#notice').textContent='Copied '+hex+' to clipboard.'}).catch(()=>{})}
 function library(){
 let bk=p.brandKit||null
-let siteVal=p.website||bk?.website||''
 let swatches=bk?.palette?.length?'<div class="row wrap" style="gap:10px;margin:8px 0">'+bk.palette.map(c=>'<button type="button" onclick="copyHex(&quot;'+esc(c.hex)+'&quot;)" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:12px"><span style="width:16px;height:16px;border-radius:999px;border:1px solid rgba(0,0,0,.15);background:'+esc(c.hex)+'"></span><b>'+esc(c.name)+'</b><small style="margin:0">'+esc(c.hex)+'</small></button>').join('')+'</div>':''
 let pillars=bk?.pillars?.length?'<div class="row wrap" style="gap:8px;margin:8px 0">'+bk.pillars.map(x=>'<span class="pill">'+esc(x)+'</span>').join('')+'</div>':''
+if(guest()){
+let clientKitBody='<div style="display:grid;gap:14px">'+
+'<div class="row" style="gap:12px;align-items:center">'+clientLogo(p)+'<div><b>'+esc(p.name)+' Brand Kit</b><small>Upload your logos, colors, guidelines, and brand files for your marketing team.</small></div></div>'+
+(swatches?'<div><small style="font-weight:600">Brand colors (click to copy)</small>'+swatches+'</div>':'')+
+'<div class="grid">'+
+(bk?.voice||p.brand?'<div class="stat"><small>Brand voice &amp; guidelines</small><p>'+esc(bk?.voice||p.brand)+'</p></div>':'')+
+(bk?.typography?'<div class="stat"><small>Visual &amp; typography style</small><p>'+esc(bk.typography)+'</p></div>':'')+
+(bk?.hashtags?'<div class="stat"><small>Brand hashtags</small><p style="color:var(--accent)">'+esc(bk.hashtags)+'</p></div>':'')+
+'</div>'+
+(pillars?'<div><small style="font-weight:600">Brand pillars</small>'+pillars+'</div>':'')+
+'</div>'
+return card('Brand kit',clientKitBody,'<div class="row wrap">'+btn(icon('upload')+' Add logo / asset','clientUploadBrandAsset()','primary')+btn('Edit brand kit','clientBrandKitModal()')+'</div>')+card('Brand logos & assets','<div class="assets">'+(p.assets.map(a=>'<div>'+media(a)+'<b>'+esc(a.name)+'</b></div>').join('')||empty('Upload your brand logos, colour guides, PDFs, or reference photos for your agency team.'))+'</div>',btn(icon('plus')+' Upload asset','clientUploadBrandAsset()'))
+}
+let siteVal=p.website||bk?.website||''
 let kitDetails=bk?
 '<div style="margin-top:16px;display:grid;gap:14px">'+
 '<div class="between wrap"><div><span class="role-tag">AI Brand Kit · '+esc(bk.provider||'AI')+(bk.model?' ('+esc(bk.model)+')':'')+'</span>'+(bk.analyzedAt?'<small style="display:inline;margin-left:8px">Updated '+date(bk.analyzedAt.slice(0,10))+'</small>':'')+'</div>'+(manage()?btn('Apply to client profile','applyBrandKitToProfile()'):'')+'</div>'+
@@ -295,14 +345,16 @@ let p3=open.filter(x=>x.prio.code==='P3').length
 let todayPriority=open.filter(x=>x.isToday||x.task.category==='priority'||x.prio.code==='P1')
 let genericList=open.filter(x=>x.task.category==='generic'&&!x.isToday&&x.prio.code!=='P1')
 let title=admin()?'Founder Daily Task Briefing · '+date(day()):'Today’s Priority & Assigned Tasks · '+date(day())
-let summary='<div class="between wrap" style="margin-bottom:12px"><div class="row wrap" style="gap:8px"><span class="prio-badge prio-p1">P1 · 6 hrs: '+p1+'</span><span class="prio-badge prio-p2">P2 · 24 hrs: '+p2+'</span><span class="prio-badge prio-p3">P3 · 48 hrs: '+p3+'</span></div>'+(admin()||manage()?btn(icon('plus')+' Assign task','task(-1)','primary'):'')+'</div>'
+let summary='<div class="task-brief-bar between wrap"><div class="row wrap" style="gap:14px"><span class="prio-badge prio-p1">P1 · 6 hrs: '+p1+'</span><span class="prio-badge prio-p2">P2 · 24 hrs: '+p2+'</span><span class="prio-badge prio-p3">P3 · 48 hrs: '+p3+'</span></div>'+(admin()||manage()?btn(icon('plus')+' Assign task','task(-1)','primary'):'')+'</div>'
 let completedList=list.filter(x=>x.task.done).sort((a,b)=>(b.task.completedAt||b.task.date||'').localeCompare(a.task.completedAt||a.task.date||''))
 let body=summary+
+'<div class="task-popup-scroll">'+
 '<div class="task-popup-section"><h3>Today’s &amp; Priority Tasks ('+todayPriority.length+')</h3>'+(todayPriority.length?todayPriority.map(x=>renderTaskItem(x,admin(),true)).join(''):empty('No P1/P2 or today tasks pending!'))+'</div>'+
-'<div class="task-popup-section" style="margin-top:14px"><h3>Generic Task List ('+genericList.length+')</h3>'+(genericList.length?genericList.map(x=>renderTaskItem(x,admin(),true)).join(''):empty('No generic tasks queued.'))+'</div>'+
-(completedList.length?'<details class="task-popup-section" style="margin-top:14px"><summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)">Completed tasks history ('+completedList.length+')</summary><div style="margin-top:8px">'+completedList.slice(0,15).map(x=>renderTaskItem(x,admin(),true)).join('')+'</div></details>':'')
+'<div class="task-popup-section" style="margin-top:18px"><h3>Generic Task List ('+genericList.length+')</h3>'+(genericList.length?genericList.map(x=>renderTaskItem(x,admin(),true)).join(''):empty('No generic tasks queued.'))+'</div>'+
+(completedList.length?'<details class="task-popup-section" style="margin-top:18px"><summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)">Completed tasks history ('+completedList.length+')</summary><div style="margin-top:8px">'+completedList.slice(0,15).map(x=>renderTaskItem(x,admin(),true)).join('')+'</div></details>':'')+
+'</div>'
 modal(title,body,()=>dlg.close(),'Got it')
-dlg.className='wide-editor'}
+dlg.className='wide-editor task-brief-modal'}
 function member(){modal('Team member',field('Name','name')+named('Responsibility','role',['Designer','Creator','Manager','Analyst']),d=>act('member',d))}
 let editingMeetingIdx=-1
 function todaysMom(){

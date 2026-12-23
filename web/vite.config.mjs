@@ -32,6 +32,8 @@ const apiRoutes = [
   "/content-ideas-delete-saved",
   "/brand-kit-analyze",
   "/brand-kit-apply",
+  "/client-brand-kit",
+  "/profile-avatar",
   "/dpdp-export",
   "/dpdp-erase",
 ];

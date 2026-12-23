@@ -122,7 +122,7 @@ let client=normalize({
   campaigns,
   posts,
   leads:[],
-  members:[{name:'Shriram',role:'Manager'},{name:owner,role:'Designer'},{name:'Alex',role:'Creator'}],
+  members:[{name:'Shriram',role:'Manager'},{name:'Shradha',role:'Designer'},{name:'Aryan',role:'Creator'},{name:'Shreyas',role:'Creator'}],
   tasks:[
     {id:uid(),title:'Finalize '+first+' reel cut',owner,date:day(),priority:'P1',category:'priority',notes:'High-priority delivery within 6 hours.',dueAt:new Date(Date.now()+6*3600000).toISOString(),done:false},
     {id:uid(),title:'Design '+second+' carousel creatives',owner,date:day(),priority:'P2',category:'priority',notes:'24-hour turnaround for upcoming schedule.',dueAt:new Date(Date.now()+24*3600000).toISOString(),done:false},
@@ -211,7 +211,7 @@ return true}
 
 function apply(data,u,a){
 let {op,d={},client,id}=a,p=data.find(x=>x.id===client),admin=u.role==='Admin',manager=admin||u.role==='Manager',external=u.role==='Client',by=u.name+' · '+u.role
-check(admin||u.client===client)
+check(admin||(u.role==='Creator'&&!u.client)||u.client===client)
 if(op==='examples'){check(admin);addSampleClients(data);data.forEach(populateExamples);return}
 if(op==='profile'){
 check(admin||manager&&p)

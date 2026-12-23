@@ -121,11 +121,11 @@ function LoginForm({ first, brand, api }) {
         type="button"
         className="login-theme-btn"
         onClick={toggleTheme}
-        aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-        title={dark ? "Switch to light mode" : "Switch to dark mode"}
+        aria-label={dark ? "Switch to Light mode" : "Switch to Dark mode"}
+        title={dark ? "Switch to Light mode" : "Switch to Dark mode"}
+        data-tooltip={dark ? "Switch to Light mode" : "Switch to Dark mode"}
       >
         <ThemeIcon dark={dark} />
-        <span>{dark ? "Light" : "Dark"}</span>
       </button>
 
       <div className="login-ambient" aria-hidden="true">
@@ -136,10 +136,16 @@ function LoginForm({ first, brand, api }) {
 
       <section className="apple-login-card login">
         <div className="apple-login-header">
-          <div
-            className="apple-brand-lockup contents"
-            dangerouslySetInnerHTML={{ __html: brand }}
-          />
+          <div className="apple-brand-lockup">
+            <span className="brand" style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+              <img
+                src="/logos/start-smart.png"
+                alt="Start Smart"
+                style={{ width: 36, height: 36, borderRadius: 10, objectFit: "cover" }}
+              />
+              <span>Start Smart</span>
+            </span>
+          </div>
           <h1>
             {forgotMode
               ? "Reset Password"
@@ -151,8 +157,8 @@ function LoginForm({ first, brand, api }) {
             {forgotMode
               ? "Enter your account email and choose a new password."
               : first
-                ? "Create your administrator account or continue with a role below."
-                : "Use your workspace credentials or choose a quick role."}
+                ? "Create your administrator account to get started."
+                : "Sign in with your workspace email and password."}
           </p>
         </div>
 
@@ -372,42 +378,11 @@ function LoginForm({ first, brand, api }) {
               <p id="notice" role="alert" />
             )}
 
-            <Button className="apple-submit-btn" disabled={!!busyRole}>
+            <Button className="apple-submit-btn">
               {first ? "Create Account" : "Continue"}
             </Button>
           </form>
         )}
-
-        <div className="apple-divider">
-          <span>Quick Role Access</span>
-        </div>
-
-        <div
-          className="apple-role-list quick-roles"
-          role="group"
-          aria-label="Quick role login"
-        >
-          {QUICK_ROLES.map((role) => (
-            <button
-              key={role.persona}
-              type="button"
-              className={`apple-role-row quick-role-btn ${role.accent}`}
-              disabled={!!busyRole}
-              onClick={() => handleQuickLogin(role.persona)}
-            >
-              <span className="apple-role-icon">{role.icon}</span>
-              <span className="apple-role-text">
-                <strong>{role.title}</strong>
-                <small>
-                  {busyRole === role.persona ? "Signing in…" : role.subtitle}
-                </small>
-              </span>
-              <span className="apple-chevron" aria-hidden="true">
-                {busyRole === role.persona ? "…" : "›"}
-              </span>
-            </button>
-          ))}
-        </div>
 
         <div className="apple-login-footer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -423,10 +398,17 @@ function LoginForm({ first, brand, api }) {
 
 export default function App() {
   const [login, setLogin] = useState(null);
+  const [authed, setAuthed] = useState(false);
 
   useEffect(() => {
-    window.startSmartLogin = (first, brand, api) =>
+    window.startSmartLogin = (first, brand, api) => {
+      setAuthed(false);
       setLogin({ first, brand, api });
+    };
+    window.startSmartAuthed = () => {
+      setLogin(null);
+      setAuthed(true);
+    };
     if (!document.getElementById("workflow-runtime")) {
       const script = document.createElement("script");
       script.id = "workflow-runtime";
@@ -441,16 +423,18 @@ export default function App() {
     }
   }, []);
 
+  const hideShell = !authed || !!login;
+
   return (
     <>
-      <aside hidden={!!login} style={login ? { display: "none" } : undefined} />
-      <main style={login ? { margin: 0 } : undefined}>
+      <aside hidden={hideShell} style={hideShell ? { display: "none" } : undefined} />
+      <main style={hideShell ? { margin: 0 } : undefined}>
         {login ? (
           <LoginForm {...login} />
         ) : (
           <>
-            <header className="between" />
-            <div id="body" />
+            <header className="between" style={!authed ? { display: "none" } : undefined} />
+            <div id="body" style={!authed ? { display: "none" } : undefined} />
           </>
         )}
       </main>
